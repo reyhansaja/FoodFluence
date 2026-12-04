@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Merchant;
 
 use App\Http\Controllers\Controller;
 use App\Models\CreatorContentAnalytic;
-use App\Models\Merchant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -54,14 +53,5 @@ class AnalyticsController extends Controller
         ]);
 
         return back()->with('success', 'Status verifikasi laporan diperbarui.');
-    }
-
-    private function merchant(Request $request): Merchant
-    {
-        $merchant = $request->user()->merchant;
-
-        abort_unless($merchant, 403, 'Profil gerai tidak ditemukan.');
-
-        return $merchant;
     }
 }

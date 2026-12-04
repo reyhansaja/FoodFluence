@@ -26,8 +26,8 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call([
-            MerchantSeeder::class,
             CreatorSeeder::class,
+            MerchantSeeder::class,
             CashierSeeder::class,
             CampaignSeeder::class,
         ]);

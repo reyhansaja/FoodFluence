@@ -55,13 +55,28 @@ export function DashboardSidebar({
     const displayName = auth?.user?.name ?? accountName;
 
     const renderBrandLogo = (showBadge = true) => (
-        <Link href={homeUrl} className={`text-xl font-bold ${brandColor} flex items-center gap-2`}>
-            <svg className="w-7 h-7 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        <Link
+            href={homeUrl}
+            className={`text-xl font-bold ${brandColor} flex items-center gap-2`}
+        >
+            <svg
+                className="h-7 w-7 flex-shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                />
             </svg>
             <span className="tracking-tight">FoodFluence</span>
             {showBadge && roleBadge && (
-                <span className={`text-[10px] ${badgeStyle} px-2 py-0.5 rounded-full font-bold border ml-1 uppercase tracking-wider`}>
+                <span
+                    className={`text-[10px] ${badgeStyle} ml-1 rounded-full border px-2 py-0.5 font-bold tracking-wider uppercase`}
+                >
                     {roleBadge}
                 </span>
             )}
@@ -69,7 +84,7 @@ export function DashboardSidebar({
     );
 
     const renderNavItems = () => (
-        <nav className="space-y-1.5 flex-1 overflow-y-auto">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto">
             {navItems.map((item) => {
                 const isActive = activeItem === item.href;
                 const IconComponent = item.icon;
@@ -78,13 +93,13 @@ export function DashboardSidebar({
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                        className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                             isActive
                                 ? activeItemStyle
                                 : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                         }`}
                     >
-                        <IconComponent className="w-5 h-5 flex-shrink-0" />
+                        <IconComponent className="h-5 w-5 flex-shrink-0" />
                         <span>{item.label}</span>
                     </Link>
                 );
@@ -93,37 +108,47 @@ export function DashboardSidebar({
     );
 
     const renderAccountFooter = () => (
-        <div className="pt-4 border-t border-[#E2E8F0] mt-auto flex items-center gap-2">
+        <div className="mt-auto flex items-center gap-2 border-t border-[#E2E8F0] pt-4">
             <div className="min-w-0 flex-1 text-xs text-[#64748B]">
-                {displayName && <p className="font-semibold text-[#0F172A] truncate">{displayName}</p>}
-                {accountSubtitle && <p className={`text-[11px] font-medium mt-0.5 truncate ${brandColor}`}>{accountSubtitle}</p>}
+                {displayName && (
+                    <p className="truncate font-semibold text-[#0F172A]">
+                        {displayName}
+                    </p>
+                )}
+                {accountSubtitle && (
+                    <p
+                        className={`mt-0.5 truncate text-[11px] font-medium ${brandColor}`}
+                    >
+                        {accountSubtitle}
+                    </p>
+                )}
             </div>
             <button
                 type="button"
                 onClick={() => router.post('/logout')}
                 title="Keluar"
                 aria-label="Keluar"
-                className="flex-shrink-0 p-2 rounded-xl text-[#94A3B8] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
+                className="flex-shrink-0 rounded-xl p-2 text-[#94A3B8] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
             >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="h-4 w-4" />
             </button>
         </div>
     );
 
     return (
-        <div className="flex min-h-screen bg-[#F8FAFC] flex-col md:flex-row text-[#0F172A]">
+        <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] md:flex-row">
             {/* Sticky Mobile Top Header with Hamburger Button */}
-            <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0] px-4 py-3 flex items-center justify-between md:hidden shadow-xs">
+            <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3 shadow-xs md:hidden">
                 {renderBrandLogo(true)}
 
                 <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => setMobileOpen(true)}
-                    className="p-2 h-10 w-10 text-[#0F172A] hover:bg-[#F1F5F9] rounded-xl focus:outline-none"
+                    className="h-10 w-10 rounded-xl p-2 text-[#0F172A] hover:bg-[#F1F5F9] focus:outline-none"
                     aria-label="Buka Menu Navigasi"
                 >
-                    <Menu className="w-6 h-6" />
+                    <Menu className="h-6 w-6" />
                 </Button>
             </header>
 
@@ -132,21 +157,21 @@ export function DashboardSidebar({
                 <div className="fixed inset-0 z-50 md:hidden">
                     {/* Backdrop */}
                     <div
-                        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity animate-fadeIn"
+                        className="animate-fadeIn fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
                         onClick={() => setMobileOpen(false)}
                         aria-hidden="true"
                     />
 
                     {/* Drawer Content */}
-                    <aside className="fixed inset-y-0 left-0 w-72 bg-white p-6 shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-200">
-                        <div className="flex items-center justify-between pb-5 mb-4 border-b border-[#E2E8F0]">
+                    <aside className="fixed inset-y-0 left-0 z-10 flex w-72 animate-in flex-col bg-white p-6 shadow-2xl duration-200 slide-in-from-left">
+                        <div className="mb-4 flex items-center justify-between border-b border-[#E2E8F0] pb-5">
                             {renderBrandLogo(false)}
                             <button
                                 onClick={() => setMobileOpen(false)}
-                                className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+                                className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
                                 aria-label="Tutup Menu"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="h-5 w-5" />
                             </button>
                         </div>
 
@@ -157,16 +182,14 @@ export function DashboardSidebar({
             )}
 
             {/* Desktop Fixed/Docked Left Sidebar */}
-            <aside className="hidden md:flex w-64 bg-white border-r border-[#E2E8F0] p-6 flex-col shrink-0 min-h-screen sticky top-0 h-screen">
-                <div className="mb-8">
-                    {renderBrandLogo(true)}
-                </div>
+            <aside className="sticky top-0 hidden h-screen min-h-screen w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white p-6 md:flex">
+                <div className="mb-8">{renderBrandLogo(true)}</div>
                 {renderNavItems()}
                 {renderAccountFooter()}
             </aside>
 
             {/* Main Page Content */}
-            <main className="flex-1 min-w-0 overflow-auto">{children}</main>
+            <main className="min-w-0 flex-1 overflow-auto">{children}</main>
         </div>
     );
 }

@@ -1,14 +1,18 @@
 import { ReactNode } from 'react';
+import { usePage } from '@inertiajs/react';
 import {
     LayoutDashboard,
     Calculator,
     Users,
-    MessageSquare,
+    Megaphone,
     History,
     Settings,
     BarChart3,
 } from 'lucide-react';
-import { DashboardSidebar, type DashboardNavItem } from '@/components/dashboard-sidebar';
+import {
+    DashboardSidebar,
+    type DashboardNavItem,
+} from '@/components/dashboard-sidebar';
 
 interface MerchantSidebarProps {
     activeItem: string;
@@ -16,22 +20,51 @@ interface MerchantSidebarProps {
 }
 
 const navItems: DashboardNavItem[] = [
-    { href: '/merchant/dashboard', label: 'Ringkasan Dasbor', icon: LayoutDashboard },
-    { href: '/merchant/ai-calculator', label: 'Kalkulator AI & Buat Kampanye', icon: Calculator },
-    { href: '/merchant/campaigns/bids', label: 'Lowongan & Seleksi Bid', icon: Users },
-    { href: '/merchant/campaigns', label: 'Kampanye Aktif', icon: MessageSquare },
-    { href: '/merchant/analytics', label: 'Verifikasi Analitik', icon: BarChart3 },
-    { href: '/merchant/escrow-history', label: 'Riwayat Escrow & Refund', icon: History },
-    { href: '/merchant/settings', label: 'Pengaturan Gerai & PIN Kasir', icon: Settings },
+    {
+        href: '/merchant/dashboard',
+        label: 'Ringkasan Dasbor',
+        icon: LayoutDashboard,
+    },
+    { href: '/merchant/campaigns', label: 'Kampanye', icon: Megaphone },
+    {
+        href: '/merchant/applications',
+        label: 'Pengajuan Influencer',
+        icon: Users,
+    },
+    { href: '/merchant/finance', label: 'Escrow & Keuangan', icon: History },
+    {
+        href: '/merchant/analytics',
+        label: 'Verifikasi Analitik',
+        icon: BarChart3,
+    },
+    {
+        href: '/merchant/ai-calculator',
+        label: 'Kalkulator AI',
+        icon: Calculator,
+    },
+    {
+        href: '/merchant/settings',
+        label: 'Pengaturan Merchant',
+        icon: Settings,
+    },
 ];
 
-export default function MerchantLayout({ activeItem, children }: MerchantSidebarProps) {
+type SharedProps = {
+    merchant?: { brand_name: string; category: string } | null;
+};
+
+export default function MerchantLayout({
+    activeItem,
+    children,
+}: MerchantSidebarProps) {
+    const { merchant } = usePage<SharedProps>().props;
+
     return (
         <DashboardSidebar
             role="merchant"
             roleBadge="Gerai"
-            accountName="Kopi Kenangan - Sudirman"
-            accountSubtitle="Akun Gerai Terverifikasi"
+            accountName={merchant?.brand_name ?? 'Merchant FoodFluence'}
+            accountSubtitle={merchant?.category ?? 'Akun Gerai Terverifikasi'}
             activeItem={activeItem}
             navItems={navItems}
         >
