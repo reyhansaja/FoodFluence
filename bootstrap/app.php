@@ -24,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'cashier' => EnsureCashier::class,
         ]);
 
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/midtrans/*',
+        ]);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,

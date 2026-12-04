@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Bid extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -42,16 +44,19 @@ class Bid extends Model
         'updated_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Campaign, $this> */
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);
     }
 
+    /** @return BelongsTo<Creator, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(Creator::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
@@ -65,6 +70,15 @@ class Bid extends Model
         return $this->withdrawn_at ? 'withdrawn' : $this->status;
     }
 
+    public function getIsPendingAttribute(): bool
+    {
+        return $this->status === 'pending' && $this->withdrawn_at === null;
+    }
+
+    /**
+     * @param  Builder<Bid>  $query
+     * @return Builder<Bid>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereNull('withdrawn_at')->whereIn('status', ['pending', 'accepted']);

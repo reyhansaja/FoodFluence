@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Coupon extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -42,11 +44,13 @@ class Coupon extends Model
         'updated_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Campaign, $this> */
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);
     }
 
+    /** @return HasMany<CouponRedemption, $this> */
     public function redemptions(): HasMany
     {
         return $this->hasMany(CouponRedemption::class);
@@ -57,11 +61,19 @@ class Coupon extends Model
         return $this->status === 'claimed' && $this->expires_at?->isPast() === true;
     }
 
+    /**
+     * @param  Builder<Coupon>  $query
+     * @return Builder<Coupon>
+     */
     public function scopeByToken(Builder $query, string $token): Builder
     {
         return $query->where('token_hash', hash('sha256', $token));
     }
 
+    /**
+     * @param  Builder<Coupon>  $query
+     * @return Builder<Coupon>
+     */
     public function scopeActive(Builder $query): Builder
     {
         return $query->whereIn('status', ['claimed', 'redeemed']);

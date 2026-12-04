@@ -5,11 +5,17 @@ use App\Http\Controllers\Cashier\AuthController as CashierAuthController;
 use App\Http\Controllers\Cashier\RedemptionController as CashierRedemptionController;
 use App\Http\Controllers\Coupon\CouponController;
 use App\Http\Controllers\Creator\ApplicationController as CreatorApplicationController;
+use App\Http\Controllers\Creator\CampaignController as CreatorCampaignController;
 use App\Http\Controllers\Creator\DashboardController as CreatorDashboardController;
 use App\Http\Controllers\Creator\MarketplaceController;
 use App\Http\Controllers\Creator\WithdrawalController;
 use App\Http\Controllers\Merchant\AnalyticsController as MerchantAnalyticsController;
 use App\Http\Controllers\Merchant\ApplicationController as MerchantApplicationController;
+use App\Http\Controllers\Merchant\CampaignController as MerchantCampaignController;
+use App\Http\Controllers\Merchant\DashboardController as MerchantDashboardController;
+use App\Http\Controllers\Merchant\FinanceController as MerchantFinanceController;
+use App\Http\Controllers\Merchant\SettingsController as MerchantSettingsController;
+use App\Http\Controllers\Webhooks\MidtransController as MidtransWebhookController;
 use App\Http\Controllers\Webhooks\MidtransIrisWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +31,10 @@ Route::post('/c/{campaign:slug}/claim', [CouponController::class, 'claim'])
 Route::get('/coupon/{token}', [CouponController::class, 'show'])->name('coupon.show');
 Route::get('/coupon/{token}/qr.svg', [CouponController::class, 'qr'])->name('coupon.qr');
 
-// Callback disbursement (tanpa auth user; diverifikasi lewat token callback Midtrans).
+// Webhook Midtrans (tanpa auth user; diverifikasi lewat signature/callback key).
+Route::post('/webhooks/midtrans/notification', [MidtransWebhookController::class, 'notification'])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.midtrans.notification');
 Route::post('/webhooks/midtrans/iris', MidtransIrisWebhookController::class)
     ->middleware('throttle:120,1')
     ->name('webhooks.midtrans.iris');
@@ -52,26 +61,69 @@ Route::middleware('cashier')->group(function () {
 });
 
 Route::middleware(['auth', 'role:merchant'])->group(function () {
-    Route::inertia('/merchant/dashboard', 'merchant/dashboard')->name('merchant.dashboard');
+    // Dashboard & statistik
+    Route::get('/merchant/dashboard', [MerchantDashboardController::class, 'index'])->name('merchant.dashboard');
+    Route::get('/merchant/dashboard/statistics', [MerchantDashboardController::class, 'statistics'])
+        ->name('merchant.dashboard.statistics');
+
+    // Kalkulator AI (heuristik lokal + endpoint rekomendasi)
     Route::inertia('/merchant/ai-calculator', 'merchant/ai-calculator')->name('merchant.ai-calculator');
-    Route::inertia('/merchant/campaigns', 'merchant/campaigns')->name('merchant.campaigns');
-    Route::inertia('/merchant/escrow-history', 'merchant/escrow-history')->name('merchant.escrow-history');
-    Route::inertia('/merchant/settings', 'merchant/settings')->name('merchant.settings');
-    Route::inertia('/merchant/escrow-checkout', 'merchant/escrow-checkout')->name('merchant.escrow-checkout');
-
-    Route::get('/merchant/campaigns/bids', [MerchantApplicationController::class, 'index'])->name('merchant.bids');
-    Route::get('/merchant/campaigns/{campaign}/applications', [MerchantApplicationController::class, 'index'])->name('merchant.applications.index');
-    Route::post('/merchant/applications/{bid}/accept', [MerchantApplicationController::class, 'accept'])->name('merchant.applications.accept');
-    Route::post('/merchant/applications/{bid}/reject', [MerchantApplicationController::class, 'reject'])->name('merchant.applications.reject');
-
     Route::post('/merchant/ai/recommend', [AiMatchController::class, 'recommend'])->name('merchant.ai.recommend');
 
+    // Campaign management. Rute statis didahulukan agar tidak tertelan {campaign}.
+    Route::get('/merchant/campaigns', [MerchantCampaignController::class, 'index'])->name('merchant.campaigns');
+    Route::get('/merchant/campaigns/create', [MerchantCampaignController::class, 'create'])->name('merchant.campaigns.create');
+    Route::get('/merchant/campaigns/bids', [MerchantApplicationController::class, 'index'])->name('merchant.bids');
+    Route::post('/merchant/campaigns', [MerchantCampaignController::class, 'store'])->name('merchant.campaigns.store');
+    Route::get('/merchant/campaigns/{campaign}/edit', [MerchantCampaignController::class, 'edit'])->name('merchant.campaigns.edit');
+    Route::get('/merchant/campaigns/{campaign}/applications', [MerchantApplicationController::class, 'forCampaign'])
+        ->name('merchant.campaigns.applications');
+    Route::get('/merchant/campaigns/{campaign}/checkout', [MerchantFinanceController::class, 'checkoutPage'])
+        ->name('merchant.campaigns.checkout');
+    Route::post('/merchant/campaigns/{campaign}/checkout', [MerchantFinanceController::class, 'checkout'])
+        ->name('merchant.campaigns.checkout.store');
+    Route::get('/merchant/campaigns/{campaign}/payment-status', [MerchantFinanceController::class, 'paymentStatus'])
+        ->name('merchant.campaigns.payment-status');
+    Route::get('/merchant/campaigns/{campaign}', [MerchantCampaignController::class, 'show'])->name('merchant.campaigns.show');
+    Route::put('/merchant/campaigns/{campaign}', [MerchantCampaignController::class, 'update'])->name('merchant.campaigns.update');
+    Route::delete('/merchant/campaigns/{campaign}', [MerchantCampaignController::class, 'destroy'])->name('merchant.campaigns.destroy');
+
+    // Bid management
+    Route::get('/merchant/applications', [MerchantApplicationController::class, 'index'])->name('merchant.applications.index');
+    Route::get('/merchant/applications/{application}', [MerchantApplicationController::class, 'show'])->name('merchant.applications.show');
+    Route::post('/merchant/applications/{application}/approve', [MerchantApplicationController::class, 'approve'])
+        ->name('merchant.applications.approve');
+    Route::post('/merchant/applications/{application}/accept', [MerchantApplicationController::class, 'approve'])
+        ->name('merchant.applications.accept');
+    Route::post('/merchant/applications/{application}/reject', [MerchantApplicationController::class, 'reject'])
+        ->name('merchant.applications.reject');
+
+    // Escrow & keuangan
+    Route::get('/merchant/finance', [MerchantFinanceController::class, 'index'])->name('merchant.finance.index');
+    Route::get('/merchant/finance/transactions', [MerchantFinanceController::class, 'index'])->name('merchant.finance.transactions');
+    Route::post('/merchant/finance/refunds', [MerchantFinanceController::class, 'refund'])->name('merchant.finance.refunds');
+
+    // Merchant settings
+    Route::get('/merchant/settings', [MerchantSettingsController::class, 'edit'])->name('merchant.settings');
+    Route::put('/merchant/settings/profile', [MerchantSettingsController::class, 'updateProfile'])->name('merchant.settings.profile');
+    Route::put('/merchant/settings/address', [MerchantSettingsController::class, 'updateAddress'])->name('merchant.settings.address');
+    Route::post('/merchant/settings/bank-accounts', [MerchantSettingsController::class, 'storeBankAccount'])
+        ->name('merchant.settings.bank-accounts.store');
+    Route::put('/merchant/settings/bank-accounts/{bankAccount}', [MerchantSettingsController::class, 'updateBankAccount'])
+        ->name('merchant.settings.bank-accounts.update');
+
+    // Analitik konten kreator
     Route::get('/merchant/analytics', [MerchantAnalyticsController::class, 'index'])->name('merchant.analytics');
-    Route::post('/merchant/analytics/{report}/verify', [MerchantAnalyticsController::class, 'verify'])->name('merchant.analytics.verify');
+    Route::post('/merchant/analytics/{report}/verify', [MerchantAnalyticsController::class, 'verify'])
+        ->name('merchant.analytics.verify');
+
+    // Alias lama -> halaman keuangan
+    Route::redirect('/merchant/escrow-history', '/merchant/finance');
+    Route::redirect('/merchant/escrow-checkout', '/merchant/finance');
 });
 
 Route::middleware(['auth', 'role:creator'])->group(function () {
-    Route::inertia('/creator/campaigns', 'creator/campaigns')->name('creator.campaigns');
+    Route::get('/creator/campaigns', [CreatorCampaignController::class, 'index'])->name('creator.campaigns');
 
     Route::get('/creator/dashboard', [CreatorDashboardController::class, 'index'])->name('creator.dashboard');
     Route::get('/creator/analytics', [CreatorDashboardController::class, 'analytics'])->name('creator.analytics');

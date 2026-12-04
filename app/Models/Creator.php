@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Creator extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -28,7 +32,8 @@ class Creator extends Model
         'updated_at' => 'datetime',
     ];
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
@@ -41,12 +46,14 @@ class Creator extends Model
         return Attribute::set(fn (string $value) => ltrim(trim($value), '@'));
     }
 
-    public function campaigns()
+    /** @return HasMany<Campaign, $this> */
+    public function campaigns(): HasMany
     {
         return $this->hasMany(Campaign::class);
     }
 
-    public function bids()
+    /** @return HasMany<Bid, $this> */
+    public function bids(): HasMany
     {
         return $this->hasMany(Bid::class);
     }

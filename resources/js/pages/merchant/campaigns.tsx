@@ -1,254 +1,423 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, UserCircle, ExternalLink, ShieldCheck, TicketCheck, ArrowRight, Copy, Check, Filter } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import {
+    Plus,
+    UserCircle,
+    ShieldCheck,
+    TicketCheck,
+    Copy,
+    Check,
+    Pencil,
+    Eye,
+    Trash2,
+    CreditCard,
+    Search,
+} from 'lucide-react';
 import MerchantLayout from '@/layouts/merchant-layout';
-import { useState } from 'react';
+import {
+    campaignStatusClass,
+    Paginated,
+    MerchantCampaignRow,
+    rupiah,
+} from '@/types/merchant';
+import { FormEvent, useState } from 'react';
 
-export default function MerchantCampaigns() {
+type Props = {
+    campaigns: Paginated<MerchantCampaignRow>;
+    filters: { status?: string | null; search?: string | null };
+    counts: {
+        all: number;
+        draft: number;
+        bidding: number;
+        running: number;
+        completed: number;
+    };
+};
+
+const tabs = [
+    { id: '', label: 'Semua', key: 'all' },
+    { id: 'DRAFT', label: 'Draft', key: 'draft' },
+    { id: 'PENDING_APPROVAL', label: 'Bursa Lowongan', key: 'bidding' },
+    { id: 'ACTIVE', label: 'Sedang Berjalan', key: 'running' },
+    { id: 'COMPLETED', label: 'Selesai', key: 'completed' },
+] as const;
+
+export default function MerchantCampaigns({
+    campaigns,
+    filters,
+    counts,
+}: Props) {
     const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<'all' | 'running' | 'bidding' | 'completed'>('all');
-
-    const campaigns = [
-        {
-            id: 1,
-            title: 'Promo Spesial Es Kopi Susu Gula Aren',
-            menu: 'Es Kopi Susu Aren',
-            influencer: {
-                name: 'Andi Kuliner',
-                handle: '@andi.kuliner',
-                followers: '12.5K',
-                er: '4.5%',
-            },
-            status: 'DP_RELEASED',
-            statusLabel: 'DP Tayang & Kupon Aktif',
-            couponsUsed: 34,
-            couponQuota: 50,
-            revenueTracked: 1870000,
-            depositRemaining: 48000,
-            commissionPerScan: 3000,
-            dpAmount: 100000,
-            slug: 'andi-kopi',
-            videoUrl: 'https://tiktok.com/@andi.kuliner/video/123456789',
-        },
-        {
-            id: 2,
-            title: 'Sensasi Avocado Coffee Creamy',
-            menu: 'Avocado Coffee Cream',
-            influencer: {
-                name: 'Rina Makanan',
-                handle: '@rina.foodie',
-                followers: '8.9K',
-                er: '5.1%',
-            },
-            status: 'ESCROW_FUNDED',
-            statusLabel: 'Dana Tertahan di Escrow',
-            couponsUsed: 0,
-            couponQuota: 40,
-            revenueTracked: 0,
-            depositRemaining: 210000,
-            commissionPerScan: 3000,
-            dpAmount: 90000,
-            slug: 'rina-avocado',
-            videoUrl: null,
-        },
-        {
-            id: 3,
-            title: 'Paket Sarapan Roti Bakar Coklat Keju',
-            menu: 'Roti Bakar Special',
-            influencer: null,
-            status: 'OPEN_BIDDING',
-            statusLabel: 'Menunggu Seleksi Bid',
-            couponsUsed: 0,
-            couponQuota: 35,
-            revenueTracked: 0,
-            depositRemaining: 0,
-            commissionPerScan: 2500,
-            dpAmount: 80000,
-            slug: null,
-            videoUrl: null,
-        },
-    ];
-
-    const filtered = campaigns.filter((c) => {
-        if (activeTab === 'running') return c.status === 'DP_RELEASED' || c.status === 'ESCROW_FUNDED';
-        if (activeTab === 'bidding') return c.status === 'OPEN_BIDDING';
-        if (activeTab === 'completed') return c.status === 'COMPLETED';
-        return true;
-    });
+    const [search, setSearch] = useState(filters.search ?? '');
 
     const handleCopy = (slug: string) => {
-        const fullUrl = `${window.location.origin}/c/${slug}`;
-        navigator.clipboard.writeText(fullUrl);
+        void navigator.clipboard.writeText(
+            `${window.location.origin}/c/${slug}`,
+        );
         setCopiedSlug(slug);
         setTimeout(() => setCopiedSlug(null), 2500);
     };
 
+    const submitSearch = (event: FormEvent) => {
+        event.preventDefault();
+        router.get(
+            '/merchant/campaigns',
+            { search, status: filters.status ?? '' },
+            { preserveState: true },
+        );
+    };
+
+    const cancelCampaign = (campaign: MerchantCampaignRow) => {
+        if (
+            !window.confirm(
+                `Batalkan kampanye "${campaign.menu_name}"? Pengajuan yang masih pending akan ditolak.`,
+            )
+        ) {
+            return;
+        }
+
+        router.delete(`/merchant/campaigns/${campaign.id}`, {
+            preserveScroll: true,
+        });
+    };
+
     return (
         <MerchantLayout activeItem="/merchant/campaigns">
-            <Head title="Kampanye Aktif & Riwayat - FoodFluence" />
+            <Head title="Kampanye - FoodFluence" />
 
-            <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-                <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+                <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-[#0F172A]">Kampanye Promosi Aktif & Riwayat</h1>
-                        <p className="text-[#475569] text-sm mt-1">
-                            Pantau konversi kupon kasir, pelepasan dana DP kreator, dan status escrow secara real-time.
+                        <h1 className="text-2xl font-bold text-[#0F172A]">
+                            Kampanye Promosi
+                        </h1>
+                        <p className="mt-1 text-sm text-[#475569]">
+                            Kelola kampanye, status pembayaran, dan performa
+                            kupon kasir.
                         </p>
                     </div>
-                    <Link href="/merchant/ai-calculator">
-                        <Button className="bg-[#EA580C] hover:bg-[#C2410C] rounded-xl h-11 px-6 shadow-sm font-semibold text-sm">
-                            <Plus className="w-4 h-4 mr-2" /> Buat Kampanye Baru
+                    <Link href="/merchant/campaigns/create">
+                        <Button className="h-11 rounded-xl bg-[#EA580C] px-6 text-sm font-semibold shadow-sm hover:bg-[#C2410C]">
+                            <Plus className="mr-2 h-4 w-4" /> Buat Kampanye Baru
                         </Button>
                     </Link>
                 </header>
 
-                {/* Filter Tabs */}
-                <div className="flex gap-2 border-b border-[#E2E8F0] mb-6 pb-2 overflow-x-auto">
-                    {[
-                        { id: 'all', label: 'Semua Kampanye', count: campaigns.length },
-                        { id: 'running', label: 'Sedang Berjalan', count: 2 },
-                        { id: 'bidding', label: 'Bursa Lowongan', count: 1 },
-                        { id: 'completed', label: 'Selesai & Refund', count: 0 },
-                    ].map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all flex items-center gap-2 ${
-                                activeTab === tab.id
-                                    ? 'bg-[#ECFDF5] text-[#059669]'
-                                    : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
-                            }`}
+                <div className="mb-6 flex flex-col gap-4 border-b border-[#E2E8F0] pb-2 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex gap-2 overflow-x-auto">
+                        {tabs.map((tab) => {
+                            const active = (filters.status ?? '') === tab.id;
+                            const count = counts[tab.key];
+
+                            return (
+                                <Link
+                                    key={tab.id || 'all'}
+                                    href={`/merchant/campaigns${tab.id ? `?status=${tab.id}` : ''}`}
+                                    className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${active ? 'bg-[#ECFDF5] text-[#059669]' : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'}`}
+                                >
+                                    {tab.label}
+                                    <span
+                                        className={`rounded-full px-2 py-0.5 text-xs ${active ? 'bg-[#059669] text-white' : 'bg-[#E2E8F0] text-[#64748B]'}`}
+                                    >
+                                        {count}
+                                    </span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                    <form onSubmit={submitSearch} className="flex gap-2">
+                        <Input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari nama kampanye..."
+                            className="h-10 w-full lg:w-64"
+                        />
+                        <Button
+                            type="submit"
+                            variant="outline"
+                            className="h-10 rounded-xl"
                         >
-                            <span>{tab.label}</span>
-                            <span className={`text-xs px-2 py-0.5 rounded-full ${
-                                activeTab === tab.id ? 'bg-[#059669] text-white' : 'bg-[#E2E8F0] text-[#64748B]'
-                            }`}>
-                                {tab.count}
-                            </span>
-                        </button>
-                    ))}
+                            <Search className="h-4 w-4" />
+                        </Button>
+                    </form>
                 </div>
 
-                {/* Campaign Cards List */}
                 <div className="space-y-6">
-                    {filtered.map((campaign) => {
-                        const progress = Math.round((campaign.couponsUsed / campaign.couponQuota) * 100);
-                        return (
-                            <Card key={campaign.id} className="border-[#E2E8F0] shadow-sm rounded-2xl overflow-hidden hover:shadow-md transition-shadow">
-                                <CardContent className="p-6">
-                                    <div className="flex flex-col lg:flex-row justify-between lg:items-center gap-4 mb-6">
-                                        <div className="space-y-1">
-                                            <div className="flex items-center gap-3">
-                                                <h2 className="text-lg font-bold text-[#0F172A]">{campaign.title}</h2>
-                                                <Badge className={`text-xs font-bold px-2.5 py-1 ${
-                                                    campaign.status === 'DP_RELEASED'
-                                                        ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]/20'
-                                                        : campaign.status === 'ESCROW_FUNDED'
-                                                        ? 'bg-[#FFFBEB] text-[#D97706] border-[#D97706]/20'
-                                                        : 'bg-[#F1F5F9] text-[#475569]'
-                                                }`}>
-                                                    {campaign.status} • {campaign.statusLabel}
-                                                </Badge>
-                                            </div>
-                                            <p className="text-xs text-[#475569]">
-                                                Menu: <span className="font-semibold text-[#0F172A]">{campaign.menu}</span> • Diskon 15% (Min. Belanja Rp30.000)
-                                            </p>
-                                        </div>
+                    {campaigns.data.length === 0 && (
+                        <Card className="rounded-2xl border-[#E2E8F0] bg-white">
+                            <CardContent className="py-16 text-center">
+                                <p className="font-semibold text-[#0F172A]">
+                                    Belum ada kampanye pada filter ini.
+                                </p>
+                                <p className="mt-1 text-sm text-[#64748B]">
+                                    Buat kampanye baru atau ubah filter status.
+                                </p>
+                            </CardContent>
+                        </Card>
+                    )}
 
-                                        <div className="flex items-center gap-2">
-                                            {campaign.slug && (
+                    {campaigns.data.map((campaign) => (
+                        <Card
+                            key={campaign.id}
+                            className="overflow-hidden rounded-2xl border-[#E2E8F0] shadow-sm transition-shadow hover:shadow-md"
+                        >
+                            <CardContent className="p-6">
+                                <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                                    <div className="space-y-1">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <Link
+                                                href={`/merchant/campaigns/${campaign.id}`}
+                                                className="text-lg font-bold text-[#0F172A] hover:underline"
+                                            >
+                                                {campaign.menu_name}
+                                            </Link>
+                                            <Badge
+                                                className={`border text-xs font-bold ${campaignStatusClass(campaign.status)}`}
+                                            >
+                                                {campaign.status}
+                                            </Badge>
+                                        </div>
+                                        <p className="text-xs text-[#475569]">
+                                            {campaign.category ??
+                                                'Tanpa kategori'}{' '}
+                                            · {campaign.starts_at ?? '-'} s/d{' '}
+                                            {campaign.ends_at ?? '-'}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {campaign.slug &&
+                                            campaign.claimable && (
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
-                                                    onClick={() => handleCopy(campaign.slug!)}
-                                                    className="rounded-xl border-[#E2E8F0] text-xs font-semibold h-9"
+                                                    onClick={() =>
+                                                        handleCopy(
+                                                            campaign.slug,
+                                                        )
+                                                    }
+                                                    className="h-9 rounded-xl border-[#E2E8F0] text-xs font-semibold"
                                                 >
-                                                    {copiedSlug === campaign.slug ? (
+                                                    {copiedSlug ===
+                                                    campaign.slug ? (
                                                         <>
-                                                            <Check className="w-3.5 h-3.5 mr-1 text-[#059669]" /> Tersalin!
+                                                            <Check className="mr-1 h-3.5 w-3.5 text-[#059669]" />{' '}
+                                                            Tersalin
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <Copy className="w-3.5 h-3.5 mr-1" /> Salin Tautan Kupon
+                                                            <Copy className="mr-1 h-3.5 w-3.5" />{' '}
+                                                            Salin Kupon
                                                         </>
                                                     )}
                                                 </Button>
                                             )}
-                                            <Link href="/merchant/escrow-checkout">
-                                                <Button variant="ghost" size="sm" className="rounded-xl text-xs font-semibold h-9 text-[#475569]">
-                                                    <ShieldCheck className="w-3.5 h-3.5 mr-1 text-[#059669]" /> Kontrak MOU
+                                        {campaign.slug &&
+                                            !campaign.claimable && (
+                                                <span
+                                                    title="Tautan kupon baru aktif setelah deposit dibayar (status ACTIVE)."
+                                                    className="cursor-not-allowed rounded-xl border border-dashed border-[#E2E8F0] px-3 py-2 text-xs font-semibold text-[#94A3B8]"
+                                                >
+                                                    Kupon belum aktif
+                                                </span>
+                                            )}
+                                        <Link
+                                            href={`/merchant/campaigns/${campaign.id}/applications`}
+                                        >
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="h-9 rounded-xl text-xs font-semibold text-[#475569]"
+                                            >
+                                                <UserCircle className="mr-1 h-3.5 w-3.5" />{' '}
+                                                Pelamar
+                                            </Button>
+                                        </Link>
+                                        <Link
+                                            href={`/merchant/campaigns/${campaign.id}`}
+                                        >
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="h-9 rounded-xl border-[#E2E8F0] text-xs font-semibold"
+                                            >
+                                                <Eye className="mr-1 h-3.5 w-3.5" />{' '}
+                                                Detail
+                                            </Button>
+                                        </Link>
+                                        {campaign.editable && (
+                                            <Link
+                                                href={`/merchant/campaigns/${campaign.id}/edit`}
+                                            >
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-9 rounded-xl border-[#E2E8F0] text-xs font-semibold"
+                                                >
+                                                    <Pencil className="mr-1 h-3.5 w-3.5" />{' '}
+                                                    Edit
                                                 </Button>
                                             </Link>
-                                        </div>
-                                    </div>
-
-                                    {/* Stats Grid */}
-                                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] mb-6">
-                                        <div>
-                                            <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block mb-1">Influencer Partner</span>
-                                            {campaign.influencer ? (
-                                                <div className="flex items-center gap-2">
-                                                    <UserCircle className="w-6 h-6 text-[#94A3B8]" />
-                                                    <div>
-                                                        <p className="text-sm font-bold text-[#0F172A] leading-tight">{campaign.influencer.name}</p>
-                                                        <p className="text-[11px] text-[#64748B]">{campaign.influencer.handle} • ER {campaign.influencer.er}</p>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <Link href="/merchant/campaigns/bids" className="text-sm font-semibold text-[#EA580C] hover:underline flex items-center gap-1">
-                                                    3 Bid Kreator Menunggu <ArrowRight className="w-3.5 h-3.5" />
-                                                </Link>
+                                        )}
+                                        {campaign.status ===
+                                            'PENDING_PAYMENT' && (
+                                            <Link
+                                                href={`/merchant/campaigns/${campaign.id}/checkout`}
+                                            >
+                                                <Button
+                                                    size="sm"
+                                                    className="h-9 rounded-xl bg-[#059669] text-xs font-semibold hover:bg-[#047857]"
+                                                >
+                                                    <CreditCard className="mr-1 h-3.5 w-3.5" />{' '}
+                                                    Bayar Deposit
+                                                </Button>
+                                            </Link>
+                                        )}
+                                        {!campaign.cancelled &&
+                                            !['ACTIVE', 'COMPLETED'].includes(
+                                                campaign.status,
+                                            ) && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        cancelCampaign(campaign)
+                                                    }
+                                                    className="h-9 rounded-xl text-xs font-semibold text-[#EF4444] hover:bg-[#FEF2F2]"
+                                                >
+                                                    <Trash2 className="mr-1 h-3.5 w-3.5" />{' '}
+                                                    Batalkan
+                                                </Button>
                                             )}
-                                        </div>
+                                    </div>
+                                </div>
 
-                                        <div>
-                                            <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block mb-1">Validasi Kupon Kasir</span>
+                                <div className="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 md:grid-cols-4">
+                                    <div>
+                                        <span className="mb-1 block text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+                                            Influencer
+                                        </span>
+                                        {campaign.creator ? (
                                             <div className="flex items-center gap-2">
-                                                <TicketCheck className="w-5 h-5 text-[#059669]" />
-                                                <span className="text-lg font-bold text-[#0F172A] tabular-nums">
-                                                    {campaign.couponsUsed} / {campaign.couponQuota}
-                                                </span>
-                                                <span className="text-xs text-[#059669] font-bold">({progress}%)</span>
+                                                <UserCircle className="h-6 w-6 text-[#94A3B8]" />
+                                                <div>
+                                                    <p className="text-sm leading-tight font-bold text-[#0F172A]">
+                                                        {campaign.creator.name}
+                                                    </p>
+                                                    <p className="text-[11px] text-[#64748B]">
+                                                        {
+                                                            campaign.creator
+                                                                .username
+                                                        }
+                                                    </p>
+                                                </div>
                                             </div>
-                                        </div>
-
-                                        <div>
-                                            <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block mb-1">Omzet Kasir Terlacak</span>
-                                            <p className="text-lg font-bold text-[#0F172A] tabular-nums">
-                                                Rp {campaign.revenueTracked.toLocaleString('id-ID')}
-                                            </p>
-                                        </div>
-
-                                        <div>
-                                            <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block mb-1">Skema Biaya Escrow</span>
-                                            <p className="text-xs font-semibold text-[#0F172A]">
-                                                DP: Rp {campaign.dpAmount.toLocaleString('id-ID')}
-                                            </p>
-                                            <p className="text-xs text-[#475569]">
-                                                Komisi: Rp {campaign.commissionPerScan.toLocaleString('id-ID')}/scan
-                                            </p>
+                                        ) : (
+                                            <Link
+                                                href={`/merchant/campaigns/${campaign.id}/applications`}
+                                                className="text-sm font-semibold text-[#EA580C] hover:underline"
+                                            >
+                                                Lihat pengajuan kreator
+                                            </Link>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <span className="mb-1 block text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+                                            Kupon Kasir
+                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            <TicketCheck className="h-5 w-5 text-[#059669]" />
+                                            <span className="text-lg font-bold text-[#0F172A] tabular-nums">
+                                                {campaign.redeemed} /{' '}
+                                                {campaign.quota}
+                                            </span>
+                                            <span className="text-xs font-bold text-[#059669]">
+                                                ({campaign.progress}%)
+                                            </span>
                                         </div>
                                     </div>
-
-                                    {/* Progress bar */}
-                                    <div className="space-y-1.5">
-                                        <div className="flex justify-between text-xs font-semibold text-[#475569]">
-                                            <span>Target Kuota Kupon Promosi</span>
-                                            <span>Sisa Kuota: {campaign.couponQuota - campaign.couponsUsed} kupon</span>
-                                        </div>
-                                        <div className="h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-[#059669] rounded-full transition-all duration-500"
-                                                style={{ width: `${progress}%` }}
-                                            />
-                                        </div>
+                                    <div>
+                                        <span className="mb-1 block text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+                                            Omzet Terlacak
+                                        </span>
+                                        <p className="text-lg font-bold text-[#0F172A] tabular-nums">
+                                            {rupiah(campaign.sales)}
+                                        </p>
                                     </div>
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
+                                    <div>
+                                        <span className="mb-1 block text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+                                            Anggaran Escrow
+                                        </span>
+                                        <p className="text-sm font-bold text-[#0F172A]">
+                                            {rupiah(campaign.total_budget)}
+                                        </p>
+                                        <p className="text-[11px] text-[#475569]">
+                                            DP {rupiah(campaign.base_dp)} ·
+                                            Komisi {rupiah(campaign.commission)}
+                                            /scan
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <div className="flex justify-between text-xs font-semibold text-[#475569]">
+                                        <span>Progres Kuota Kupon</span>
+                                        <span>
+                                            Sisa{' '}
+                                            {campaign.quota - campaign.redeemed}{' '}
+                                            kupon
+                                        </span>
+                                    </div>
+                                    <div className="h-2 overflow-hidden rounded-full bg-[#E2E8F0]">
+                                        <div
+                                            className="h-full rounded-full bg-[#059669] transition-all duration-500"
+                                            style={{
+                                                width: `${campaign.progress}%`,
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+
+                {campaigns.last_page > 1 && (
+                    <div className="mt-8 flex flex-wrap gap-2">
+                        {campaigns.links.map((link, index) =>
+                            link.url ? (
+                                <Link
+                                    key={index}
+                                    href={link.url}
+                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${link.active ? 'border-[#059669] bg-[#059669] text-white' : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]'}`}
+                                >
+                                    <span
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
+                                </Link>
+                            ) : (
+                                <span
+                                    key={index}
+                                    className="rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs text-[#94A3B8]"
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
+                                />
+                            ),
+                        )}
+                    </div>
+                )}
+
+                <div className="mt-8 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white p-4 text-xs text-[#475569]">
+                    <ShieldCheck className="h-4 w-4 text-[#059669]" />
+                    Dana escrow hanya dicairkan setelah pembayaran terverifikasi
+                    webhook Midtrans. Status kampanye tidak berubah dari respons
+                    frontend.
                 </div>
             </div>
         </MerchantLayout>

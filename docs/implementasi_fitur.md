@@ -5,14 +5,14 @@ Status: diimplementasikan bertahap di atas project Laravel 13 + Inertia v3 + Rea
 
 ## 1. Ringkasan per fitur
 
-| FR | Fitur | Endpoint utama | Status |
-| :-- | :-- | :-- | :-- |
-| FR-06 | Creator Marketplace & pengajuan | `GET /creator/marketplace`, `POST /creator/marketplace/{campaign}/apply`, `GET /creator/applications`, `POST /creator/applications/{bid}/withdraw` | Selesai |
-| FR-06 | Persetujuan UMKM | `GET /merchant/campaigns/bids`, `POST /merchant/applications/{bid}/accept`, `.../reject` | Selesai |
-| FR-07 | Dashboard & Analytics | `GET /creator/dashboard`, `GET/POST /creator/analytics`, `GET /merchant/analytics`, `POST /merchant/analytics/{report}/verify` | Selesai |
-| FR-08 | Coupon System | `GET /coupons`, `GET /c/{slug}`, `POST /c/{slug}/claim`, `GET /coupon/{token}`, `GET /coupon/{token}/qr.svg` | Selesai |
-| FR-09 | Cashier Module | `GET /cashier/login`, `POST /cashier/login`, `GET /cashier/scanner`, `POST /cashier/coupons/validate`, `.../validate-manual`, `.../redeem`, `GET /cashier/history` | Selesai |
-| FR-10 | Withdrawal System | `GET /creator/withdrawals`, `POST /creator/payouts`, `POST /webhooks/midtrans/iris` | Selesai (mode dry-run tanpa kredensial Iris) |
+| FR    | Fitur                           | Endpoint utama                                                                                                                                                     | Status                                       |
+| :---- | :------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
+| FR-06 | Creator Marketplace & pengajuan | `GET /creator/marketplace`, `POST /creator/marketplace/{campaign}/apply`, `GET /creator/applications`, `POST /creator/applications/{bid}/withdraw`                 | Selesai                                      |
+| FR-06 | Persetujuan UMKM                | `GET /merchant/campaigns/bids`, `POST /merchant/applications/{bid}/accept`, `.../reject`                                                                           | Selesai                                      |
+| FR-07 | Dashboard & Analytics           | `GET /creator/dashboard`, `GET/POST /creator/analytics`, `GET /merchant/analytics`, `POST /merchant/analytics/{report}/verify`                                     | Selesai                                      |
+| FR-08 | Coupon System                   | `GET /coupons`, `GET /c/{slug}`, `POST /c/{slug}/claim`, `GET /coupon/{token}`, `GET /coupon/{token}/qr.svg`                                                       | Selesai                                      |
+| FR-09 | Cashier Module                  | `GET /cashier/login`, `POST /cashier/login`, `GET /cashier/scanner`, `POST /cashier/coupons/validate`, `.../validate-manual`, `.../redeem`, `GET /cashier/history` | Selesai                                      |
+| FR-10 | Withdrawal System               | `GET /creator/withdrawals`, `POST /creator/payouts`, `POST /webhooks/midtrans/iris`                                                                                | Selesai (mode dry-run tanpa kredensial Iris) |
 
 ## 2. Keputusan desain dan penyimpangan yang disengaja
 
@@ -84,11 +84,11 @@ php artisan serve
 
 Akun demo (password `password123`):
 
-| Peran | Login |
-| :-- | :-- |
-| UMKM | `merchant@example.com` (Kopi Kenangan - Sudirman) |
-| Kreator | `foodiejkt@example.com` |
-| Kasir | kode gerai `KK-SDR-01`, PIN `123456` |
+| Peran   | Login                                             |
+| :------ | :------------------------------------------------ |
+| UMKM    | `merchant@example.com` (Kopi Kenangan - Sudirman) |
+| Kreator | `foodiejkt@example.com`                           |
+| Kasir   | kode gerai `KK-SDR-01`, PIN `123456`              |
 
 Alur demo: kreator ajukan bid → UMKM terima (kampanye jadi `bid_accepted`) → pelanggan buka
 `/c/{slug}` dan klaim kupon → kasir login dan scan/input kode → komisi masuk ke wallet kreator →

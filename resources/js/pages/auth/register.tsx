@@ -1,12 +1,16 @@
 import { Form, Head } from '@inertiajs/react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Spinner } from '@/components/ui/spinner';
-import { Separator } from '@/components/ui/separator';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { store } from '@/routes/register';
 import { login } from '@/routes';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -18,122 +22,184 @@ type Props = {
 
 type RoleType = 'merchant' | 'creator';
 
-export default function Register({ passwordRules }: Props) {
+export default function Register(_props: Props) {
     const [role, setRole] = useState<RoleType>('merchant');
     const [showPassword, setShowPassword] = useState(false);
 
     return (
         <>
             <Head title="Daftar - FoodFluence" />
-            
-            <div className="min-h-screen flex">
+
+            <div className="flex min-h-screen">
                 {/* Left Panel - Dynamic Benefits */}
-                <div className="hidden lg:flex lg:w-1/2 bg-[#059669] text-white p-12 flex-col justify-between">
+                <div className="hidden flex-col justify-between bg-[#059669] p-12 text-white lg:flex lg:w-1/2">
                     <div>
-                        <div className="text-2xl font-bold mb-8">FoodFluence</div>
-                        <p className="text-white/80 text-lg mb-12">Platform kolaborasi kuliner & kreator lokal terpercaya</p>
-                        
+                        <div className="mb-8 text-2xl font-bold">
+                            FoodFluence
+                        </div>
+                        <p className="mb-12 text-lg text-white/80">
+                            Platform kolaborasi kuliner & kreator lokal
+                            terpercaya
+                        </p>
+
                         <div className="space-y-6">
                             {role === 'merchant' ? (
                                 <>
                                     <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 mt-2 bg-white/50 rounded-full flex-shrink-0"></div>
+                                        <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-white/50"></div>
                                         <div>
-                                            <p className="font-semibold">Kalkulator AI Margin Aman</p>
-                                            <p className="text-white/80 text-sm">Hitung BEP & proyeksi laba sebelum keluar dana</p>
+                                            <p className="font-semibold">
+                                                Kalkulator AI Margin Aman
+                                            </p>
+                                            <p className="text-sm text-white/80">
+                                                Hitung BEP & proyeksi laba
+                                                sebelum keluar dana
+                                            </p>
                                         </div>
                                     </div>
                                     <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 mt-2 bg-white/50 rounded-full flex-shrink-0"></div>
+                                        <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-white/50"></div>
                                         <div>
-                                            <p className="font-semibold">Escrow Otomatis & Transparan</p>
-                                            <p className="text-white/80 text-sm">Dana ditahan aman, auto-refund sisa kupon</p>
+                                            <p className="font-semibold">
+                                                Escrow Otomatis & Transparan
+                                            </p>
+                                            <p className="text-sm text-white/80">
+                                                Dana ditahan aman, auto-refund
+                                                sisa kupon
+                                            </p>
                                         </div>
                                     </div>
                                     <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 mt-2 bg-white/50 rounded-full flex-shrink-0"></div>
+                                        <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-white/50"></div>
                                         <div>
-                                            <p className="font-semibold">Pelacakan Kasir Fisik (QR)</p>
-                                            <p className="text-white/80 text-sm">Ukur konversi offline tanpa ganti POS</p>
+                                            <p className="font-semibold">
+                                                Pelacakan Kasir Fisik (QR)
+                                            </p>
+                                            <p className="text-sm text-white/80">
+                                                Ukur konversi offline tanpa
+                                                ganti POS
+                                            </p>
                                         </div>
                                     </div>
                                 </>
                             ) : (
                                 <>
                                     <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 mt-2 bg-white/50 rounded-full flex-shrink-0"></div>
+                                        <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-white/50"></div>
                                         <div>
-                                            <p className="font-semibold">Akses Lowongan Lokal Radius Kota</p>
-                                            <p className="text-white/80 text-sm">Cari kolaborasi F&B terdekat dari kota Anda</p>
+                                            <p className="font-semibold">
+                                                Akses Lowongan Lokal Radius Kota
+                                            </p>
+                                            <p className="text-sm text-white/80">
+                                                Cari kolaborasi F&B terdekat
+                                                dari kota Anda
+                                            </p>
                                         </div>
                                     </div>
                                     <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 mt-2 bg-white/50 rounded-full flex-shrink-0"></div>
+                                        <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-white/50"></div>
                                         <div>
-                                            <p className="font-semibold">Rate Card Transparan & Adil</p>
-                                            <p className="text-white/80 text_sm">Bid DP + Komisi/Scan, AI bantu pricing</p>
+                                            <p className="font-semibold">
+                                                Rate Card Transparan & Adil
+                                            </p>
+                                            <p className="text_sm text-white/80">
+                                                Bid DP + Komisi/Scan, AI bantu
+                                                pricing
+                                            </p>
                                         </div>
                                     </div>
                                     <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 mt-2 bg-white/50 rounded-full flex-shrink-0"></div>
+                                        <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-white/50"></div>
                                         <div>
-                                            <p className="font-semibold">Penarikan Dana Cepat & Aman</p>
-                                            <p className="text-white/80 text-sm">Disbursement otomatis ke rekening/ewallet</p>
+                                            <p className="font-semibold">
+                                                Penarikan Dana Cepat & Aman
+                                            </p>
+                                            <p className="text-sm text-white/80">
+                                                Disbursement otomatis ke
+                                                rekening/ewallet
+                                            </p>
                                         </div>
                                     </div>
                                 </>
                             )}
                         </div>
                     </div>
-                    <div className="text-center text-white/50 text-sm">
-                        © 2024 FoodFluence. Promosi Kuliner Terukur, Untung Dibagi Adil.
+                    <div className="text-center text-sm text-white/50">
+                        © 2024 FoodFluence. Promosi Kuliner Terukur, Untung
+                        Dibagi Adil.
                     </div>
                 </div>
 
                 {/* Right Panel - Adaptive Form */}
-                <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-[#F8FAFC]">
+                <div className="flex w-full items-center justify-center bg-[#F8FAFC] p-8 lg:w-1/2">
                     <div className="w-full max-w-md">
-                        <div className="text-center mb-8">
-                            <h1 className="text-2xl font-bold text-[#0F172A]">Buat Akun Baru</h1>
-                            <p className="text-[#475569] mt-2">Pilih peran dan isi data untuk memulai</p>
+                        <div className="mb-8 text-center">
+                            <h1 className="text-2xl font-bold text-[#0F172A]">
+                                Buat Akun Baru
+                            </h1>
+                            <p className="mt-2 text-[#475569]">
+                                Pilih peran dan isi data untuk memulai
+                            </p>
                         </div>
 
                         {/* Role Selector */}
-                        <div className="grid grid-cols-2 gap-3 mb-6">
+                        <div className="mb-6 grid grid-cols-2 gap-3">
                             <button
                                 type="button"
                                 onClick={() => setRole('merchant')}
-                                className={`p-4 rounded-xl border-2 text-left transition-all ${
+                                className={`rounded-xl border-2 p-4 text-left transition-all ${
                                     role === 'merchant'
                                         ? 'border-[#059669] bg-[#ECFDF5]'
                                         : 'border-[#E2E8F0] hover:border-[#059669]'
                                 }`}
                             >
-                                <div className="font-semibold text-[#0F172A]">Saya Pemilik UMKM F&B</div>
-                                <div className="text-sm text-[#475569] mt-1">Kedai, kafe, minuman, dessert</div>
+                                <div className="font-semibold text-[#0F172A]">
+                                    Saya Pemilik UMKM F&B
+                                </div>
+                                <div className="mt-1 text-sm text-[#475569]">
+                                    Kedai, kafe, minuman, dessert
+                                </div>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setRole('creator')}
-                                className={`p-4 rounded-xl border-2 text-left transition-all ${
+                                className={`rounded-xl border-2 p-4 text-left transition-all ${
                                     role === 'creator'
                                         ? 'border-[#059669] bg-[#ECFDF5]'
                                         : 'border-[#E2E8F0] hover:border-[#059669]'
                                 }`}
                             >
-                                <div className="font-semibold text-[#0F172A]">Saya Influencer Lokal</div>
-                                <div className="text-sm text-[#475569] mt-1">TikTok/IG kuliner, nano-micro</div>
+                                <div className="font-semibold text-[#0F172A]">
+                                    Saya Influencer Lokal
+                                </div>
+                                <div className="mt-1 text-sm text-[#475569]">
+                                    TikTok/IG kuliner, nano-micro
+                                </div>
                             </button>
                         </div>
 
                         {/* Form */}
-                        <Form {...store.form()} resetOnSuccess={['password', 'password_confirmation']} className="space-y-4">
+                        <Form
+                            {...store.form()}
+                            resetOnSuccess={[
+                                'password',
+                                'password_confirmation',
+                            ]}
+                            className="space-y-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
-                                    <input type="hidden" name="role" value={role} />
+                                    <input
+                                        type="hidden"
+                                        name="role"
+                                        value={role}
+                                    />
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <Label htmlFor="name" className="text-sm font-medium text-[#475569]">
+                                            <Label
+                                                htmlFor="name"
+                                                className="text-sm font-medium text-[#475569]"
+                                            >
                                                 Nama Lengkap
                                             </Label>
                                             <Input
@@ -146,10 +212,17 @@ export default function Register({ passwordRules }: Props) {
                                                 placeholder="Nama lengkap"
                                                 className="mt-1"
                                             />
-                                            {errors.name && <p className="mt-1 text-sm text-[#EF4444]">{errors.name}</p>}
+                                            {errors.name && (
+                                                <p className="mt-1 text-sm text-[#EF4444]">
+                                                    {errors.name}
+                                                </p>
+                                            )}
                                         </div>
                                         <div>
-                                            <Label htmlFor="phone" className="text-sm font-medium text-[#475569]">
+                                            <Label
+                                                htmlFor="phone"
+                                                className="text-sm font-medium text-[#475569]"
+                                            >
                                                 Nomor WhatsApp Aktif
                                             </Label>
                                             <Input
@@ -161,13 +234,20 @@ export default function Register({ passwordRules }: Props) {
                                                 placeholder="08xxxxxxxxxx"
                                                 className="mt-1"
                                             />
-                                            {errors.phone && <p className="mt-1 text-sm text-[#EF4444]">{errors.phone}</p>}
+                                            {errors.phone && (
+                                                <p className="mt-1 text-sm text-[#EF4444]">
+                                                    {errors.phone}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <Label htmlFor="email" className="text-sm font-medium text-[#475569]">
+                                            <Label
+                                                htmlFor="email"
+                                                className="text-sm font-medium text-[#475569]"
+                                            >
                                                 Email
                                             </Label>
                                             <Input
@@ -179,10 +259,17 @@ export default function Register({ passwordRules }: Props) {
                                                 placeholder="email@example.com"
                                                 className="mt-1"
                                             />
-                                            {errors.email && <p className="mt-1 text-sm text-[#EF4444]">{errors.email}</p>}
+                                            {errors.email && (
+                                                <p className="mt-1 text-sm text-[#EF4444]">
+                                                    {errors.email}
+                                                </p>
+                                            )}
                                         </div>
                                         <div>
-                                            <Label htmlFor="city" className="text-sm font-medium text-[#475569]">
+                                            <Label
+                                                htmlFor="city"
+                                                className="text-sm font-medium text-[#475569]"
+                                            >
                                                 Kota Domisili
                                             </Label>
                                             <Input
@@ -193,17 +280,26 @@ export default function Register({ passwordRules }: Props) {
                                                 placeholder="Contoh: Jakarta, Bandung, Yogyakarta"
                                                 className="mt-1"
                                             />
-                                            {errors.city && <p className="mt-1 text-sm text-[#EF4444]">{errors.city}</p>}
+                                            {errors.city && (
+                                                <p className="mt-1 text-sm text-[#EF4444]">
+                                                    {errors.city}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
 
                                     {/* Role-specific fields */}
                                     {role === 'merchant' && (
-                                        <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
-                                            <Label className="text-sm font-medium text-[#475569]">Data Kedai / Brand F&B</Label>
+                                        <div className="space-y-4 border-t border-[#E2E8F0] pt-4">
+                                            <Label className="text-sm font-medium text-[#475569]">
+                                                Data Kedai / Brand F&B
+                                            </Label>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
-                                                    <Label htmlFor="brand_name" className="text-sm font-medium text-[#475569]">
+                                                    <Label
+                                                        htmlFor="brand_name"
+                                                        className="text-sm font-medium text-[#475569]"
+                                                    >
                                                         Nama Kedai / Brand
                                                     </Label>
                                                     <Input
@@ -214,10 +310,17 @@ export default function Register({ passwordRules }: Props) {
                                                         placeholder="Contoh: Kopi Kenangan, Warung Sate Pak Budi"
                                                         className="mt-1"
                                                     />
-                                                    {errors.brand_name && <p className="mt-1 text-sm text-[#EF4444]">{errors.brand_name}</p>}
+                                                    {errors.brand_name && (
+                                                        <p className="mt-1 text-sm text-[#EF4444]">
+                                                            {errors.brand_name}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <div>
-                                                    <Label htmlFor="category" className="text-sm font-medium text-[#475569]">
+                                                    <Label
+                                                        htmlFor="category"
+                                                        className="text-sm font-medium text-[#475569]"
+                                                    >
                                                         Kategori Kuliner
                                                     </Label>
                                                     <Select name="category">
@@ -225,18 +328,36 @@ export default function Register({ passwordRules }: Props) {
                                                             <SelectValue placeholder="Pilih kategori" />
                                                         </SelectTrigger>
                                                         <SelectContent>
-                                                            <SelectItem value="kopi">Kopi & Minuman</SelectItem>
-                                                            <SelectItem value="makanan_ringan">Makanan Ringan / Camilan</SelectItem>
-                                                            <SelectItem value="dessert">Dessert & Bakery</SelectItem>
-                                                            <SelectItem value="makanan_berat">Makanan Berat</SelectItem>
-                                                            <SelectItem value="lainnya">Lainnya</SelectItem>
+                                                            <SelectItem value="kopi">
+                                                                Kopi & Minuman
+                                                            </SelectItem>
+                                                            <SelectItem value="makanan_ringan">
+                                                                Makanan Ringan /
+                                                                Camilan
+                                                            </SelectItem>
+                                                            <SelectItem value="dessert">
+                                                                Dessert & Bakery
+                                                            </SelectItem>
+                                                            <SelectItem value="makanan_berat">
+                                                                Makanan Berat
+                                                            </SelectItem>
+                                                            <SelectItem value="lainnya">
+                                                                Lainnya
+                                                            </SelectItem>
                                                         </SelectContent>
                                                     </Select>
-                                                    {errors.category && <p className="mt-1 text-sm text-[#EF4444]">{errors.category}</p>}
+                                                    {errors.category && (
+                                                        <p className="mt-1 text-sm text-[#EF4444]">
+                                                            {errors.category}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div>
-                                                <Label htmlFor="area" className="text-sm font-medium text-[#475569]">
+                                                <Label
+                                                    htmlFor="area"
+                                                    className="text-sm font-medium text-[#475569]"
+                                                >
                                                     Kecamatan / Area Gerai
                                                 </Label>
                                                 <Input
@@ -247,21 +368,33 @@ export default function Register({ passwordRules }: Props) {
                                                     placeholder="Contoh: Sudirman, Cihampelas, Malioboro"
                                                     className="mt-1"
                                                 />
-                                                {errors.area && <p className="mt-1 text-sm text-[#EF4444]">{errors.area}</p>}
+                                                {errors.area && (
+                                                    <p className="mt-1 text-sm text-[#EF4444]">
+                                                        {errors.area}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     )}
 
                                     {role === 'creator' && (
-                                        <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
-                                            <Label className="text-sm font-medium text-[#475569]">Profil Kreator</Label>
+                                        <div className="space-y-4 border-t border-[#E2E8F0] pt-4">
+                                            <Label className="text-sm font-medium text-[#475569]">
+                                                Profil Kreator
+                                            </Label>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
-                                                    <Label htmlFor="username_social" className="text-sm font-medium text-[#475569]">
-                                                        Username TikTok/Instagram
+                                                    <Label
+                                                        htmlFor="username_social"
+                                                        className="text-sm font-medium text-[#475569]"
+                                                    >
+                                                        Username
+                                                        TikTok/Instagram
                                                     </Label>
                                                     <div className="relative mt-1">
-                                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">@</span>
+                                                        <span className="absolute top-1/2 left-3 -translate-y-1/2 text-[#94A3B8]">
+                                                            @
+                                                        </span>
                                                         <Input
                                                             id="username_social"
                                                             name="username_social"
@@ -271,14 +404,30 @@ export default function Register({ passwordRules }: Props) {
                                                             className="pl-7"
                                                         />
                                                     </div>
-                                                    <div className="flex gap-2 mt-2">
-                                                        <Button variant="outline" type="button" size="sm">Cek Metrik</Button>
+                                                    <div className="mt-2 flex gap-2">
+                                                        <Button
+                                                            variant="outline"
+                                                            type="button"
+                                                            size="sm"
+                                                        >
+                                                            Cek Metrik
+                                                        </Button>
                                                     </div>
-                                                    {errors.username_social && <p className="mt-1 text-sm text-[#EF4444]">{errors.username_social}</p>}
+                                                    {errors.username_social && (
+                                                        <p className="mt-1 text-sm text-[#EF4444]">
+                                                            {
+                                                                errors.username_social
+                                                            }
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <div>
-                                                    <Label htmlFor="base_dp_rate" className="text-sm font-medium text-[#475569]">
-                                                        Estimasi Base DP per Video (Rp)
+                                                    <Label
+                                                        htmlFor="base_dp_rate"
+                                                        className="text-sm font-medium text-[#475569]"
+                                                    >
+                                                        Estimasi Base DP per
+                                                        Video (Rp)
                                                     </Label>
                                                     <Input
                                                         id="base_dp_rate"
@@ -288,13 +437,25 @@ export default function Register({ passwordRules }: Props) {
                                                         placeholder="Contoh: 100000"
                                                         className="mt-1"
                                                     />
-                                                    <p className="mt-1 text-xs text-[#94A3B8]">Standar tarif kota Anda</p>
-                                                    {errors.base_dp_rate && <p className="mt-1 text-sm text-[#EF4444]">{errors.base_dp_rate}</p>}
+                                                    <p className="mt-1 text-xs text-[#94A3B8]">
+                                                        Standar tarif kota Anda
+                                                    </p>
+                                                    {errors.base_dp_rate && (
+                                                        <p className="mt-1 text-sm text-[#EF4444]">
+                                                            {
+                                                                errors.base_dp_rate
+                                                            }
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div>
-                                                <Label htmlFor="portfolio_url" className="text-sm font-medium text-[#475569]">
-                                                    Tautan Portofolio (Video Tayang)
+                                                <Label
+                                                    htmlFor="portfolio_url"
+                                                    className="text-sm font-medium text-[#475569]"
+                                                >
+                                                    Tautan Portofolio (Video
+                                                    Tayang)
                                                 </Label>
                                                 <Input
                                                     id="portfolio_url"
@@ -303,20 +464,31 @@ export default function Register({ passwordRules }: Props) {
                                                     placeholder="https://tiktok.com/@username/video/..."
                                                     className="mt-1"
                                                 />
-                                                {errors.portfolio_url && <p className="mt-1 text-sm text-[#EF4444]">{errors.portfolio_url}</p>}
+                                                {errors.portfolio_url && (
+                                                    <p className="mt-1 text-sm text-[#EF4444]">
+                                                        {errors.portfolio_url}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     )}
 
                                     <div>
-                                        <Label htmlFor="password" className="text-sm font-medium text-[#475569]">
+                                        <Label
+                                            htmlFor="password"
+                                            className="text-sm font-medium text-[#475569]"
+                                        >
                                             Kata Sandi
                                         </Label>
                                         <div className="relative mt-1">
                                             <Input
                                                 id="password"
                                                 name="password"
-                                                type={showPassword ? 'text' : 'password'}
+                                                type={
+                                                    showPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
                                                 required
                                                 autoComplete="new-password"
                                                 placeholder="Kata sandi"
@@ -324,44 +496,79 @@ export default function Register({ passwordRules }: Props) {
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#059669]"
+                                                onClick={() =>
+                                                    setShowPassword(
+                                                        !showPassword,
+                                                    )
+                                                }
+                                                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#94A3B8] hover:text-[#059669]"
                                             >
-                                                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                                {showPassword ? (
+                                                    <EyeOff className="h-5 w-5" />
+                                                ) : (
+                                                    <Eye className="h-5 w-5" />
+                                                )}
                                             </button>
                                         </div>
-                                        {errors.password && <p className="mt-1 text-sm text-[#EF4444]">{errors.password}</p>}
+                                        {errors.password && (
+                                            <p className="mt-1 text-sm text-[#EF4444]">
+                                                {errors.password}
+                                            </p>
+                                        )}
                                     </div>
 
                                     <div>
-                                        <Label htmlFor="password_confirmation" className="text-sm font-medium text-[#475569]">
+                                        <Label
+                                            htmlFor="password_confirmation"
+                                            className="text-sm font-medium text-[#475569]"
+                                        >
                                             Konfirmasi Kata Sandi
                                         </Label>
                                         <Input
                                             id="password_confirmation"
                                             name="password_confirmation"
-                                            type={showPassword ? 'text' : 'password'}
+                                            type={
+                                                showPassword
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
                                             required
                                             autoComplete="new-password"
                                             placeholder="Ulangi kata sandi"
                                             className="mt-1"
                                         />
-                                        {errors.password_confirmation && <p className="mt-1 text-sm text-[#EF4444]">{errors.password_confirmation}</p>}
+                                        {errors.password_confirmation && (
+                                            <p className="mt-1 text-sm text-[#EF4444]">
+                                                {errors.password_confirmation}
+                                            </p>
+                                        )}
                                     </div>
 
                                     <div className="flex items-start gap-2">
-                                        <Checkbox id="terms" name="terms" required />
-                                        <div className="text-sm text-[#475569] mt-1">
-                                            Saya menyetujui <Link href="#" className="text-[#059669] underline">MOU & Ketentuan Escrow</Link>
+                                        <Checkbox
+                                            id="terms"
+                                            name="terms"
+                                            required
+                                        />
+                                        <div className="mt-1 text-sm text-[#475569]">
+                                            Saya menyetujui{' '}
+                                            <Link
+                                                href="#"
+                                                className="text-[#059669] underline"
+                                            >
+                                                MOU & Ketentuan Escrow
+                                            </Link>
                                         </div>
                                     </div>
 
                                     <Button
                                         type="submit"
-                                        className="w-full mt-4 bg-[#EA580C] hover:bg-[#C2410C]"
+                                        className="mt-4 w-full bg-[#EA580C] hover:bg-[#C2410C]"
                                         disabled={processing}
                                     >
-                                        {processing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                                        {processing && (
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        )}
                                         Daftar & Masuk ke Dasbor
                                     </Button>
                                 </>
@@ -370,7 +577,10 @@ export default function Register({ passwordRules }: Props) {
 
                         <p className="mt-6 text-center text-sm text-[#475569]">
                             Sudah punya akun?{' '}
-                            <Link href={login()} className="text-[#059669] hover:underline font-medium">
+                            <Link
+                                href={login()}
+                                className="font-medium text-[#059669] hover:underline"
+                            >
                                 Masuk
                             </Link>
                         </p>

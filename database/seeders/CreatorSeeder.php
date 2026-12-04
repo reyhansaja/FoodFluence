@@ -63,25 +63,29 @@ class CreatorSeeder extends Seeder
         ];
 
         foreach ($creatorsData as $data) {
-            // 1. Buat User-nya dulu
-            $user = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => Hash::make('password123'),
-                'role' => 'creator',
-                'email_verified_at' => now(),
-            ]);
+            // 1. Buat User-nya dulu (idempotent agar seeder bisa dijalankan ulang)
+            $user = User::firstOrCreate(
+                ['email' => $data['email']],
+                [
+                    'name' => $data['name'],
+                    'password' => Hash::make('password123'),
+                    'role' => 'creator',
+                    'email_verified_at' => now(),
+                ],
+            );
 
             // 2. Buat Creator yang terhubung ke User tersebut
-            Creator::create([
-                'user_id' => $user->id,
-                'username_social' => $data['username_social'],
-                'base_dp_rate' => $data['base_dp_rate'],
-                'portofolio_url' => $data['portofolio_url'],
-                'city' => $data['city'],
-                'wallet_balance' => 0.00,
-                'pending_escrow_balance' => 0.00,
-            ]);
+            Creator::firstOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'username_social' => $data['username_social'],
+                    'base_dp_rate' => $data['base_dp_rate'],
+                    'portofolio_url' => $data['portofolio_url'],
+                    'city' => $data['city'],
+                    'wallet_balance' => 0.00,
+                    'pending_escrow_balance' => 0.00,
+                ],
+            );
         }
     }
 }

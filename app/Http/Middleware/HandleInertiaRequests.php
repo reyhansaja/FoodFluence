@@ -41,6 +41,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'merchant' => fn (): ?array => $request->user()?->merchant === null ? null : [
+                'brand_name' => $request->user()->merchant->brand_name,
+                'category' => $request->user()->merchant->category,
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
