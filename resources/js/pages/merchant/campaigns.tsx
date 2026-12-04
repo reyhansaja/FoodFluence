@@ -189,29 +189,41 @@ export default function MerchantCampaigns({
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-2">
-                                        {campaign.slug && (
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    handleCopy(campaign.slug)
-                                                }
-                                                className="h-9 rounded-xl border-[#E2E8F0] text-xs font-semibold"
-                                            >
-                                                {copiedSlug ===
-                                                campaign.slug ? (
-                                                    <>
-                                                        <Check className="mr-1 h-3.5 w-3.5 text-[#059669]" />{' '}
-                                                        Tersalin
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Copy className="mr-1 h-3.5 w-3.5" />{' '}
-                                                        Salin Kupon
-                                                    </>
-                                                )}
-                                            </Button>
-                                        )}
+                                        {campaign.slug &&
+                                            campaign.claimable && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        handleCopy(
+                                                            campaign.slug,
+                                                        )
+                                                    }
+                                                    className="h-9 rounded-xl border-[#E2E8F0] text-xs font-semibold"
+                                                >
+                                                    {copiedSlug ===
+                                                    campaign.slug ? (
+                                                        <>
+                                                            <Check className="mr-1 h-3.5 w-3.5 text-[#059669]" />{' '}
+                                                            Tersalin
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Copy className="mr-1 h-3.5 w-3.5" />{' '}
+                                                            Salin Kupon
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            )}
+                                        {campaign.slug &&
+                                            !campaign.claimable && (
+                                                <span
+                                                    title="Tautan kupon baru aktif setelah deposit dibayar (status ACTIVE)."
+                                                    className="cursor-not-allowed rounded-xl border border-dashed border-[#E2E8F0] px-3 py-2 text-xs font-semibold text-[#94A3B8]"
+                                                >
+                                                    Kupon belum aktif
+                                                </span>
+                                            )}
                                         <Link
                                             href={`/merchant/campaigns/${campaign.id}/applications`}
                                         >

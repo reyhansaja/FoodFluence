@@ -43,7 +43,17 @@ class CouponController extends Controller
 
     public function showPromo(Campaign $campaign): Response
     {
-        abort_unless(in_array($campaign->status, CouponService::CLAIMABLE_STATUSES, true), 404);
+        if (! in_array($campaign->status, CouponService::CLAIMABLE_STATUSES, true)) {
+            return Inertia::render('coupon/claim', [
+                'campaign' => null,
+                'coupon' => null,
+                'invalidToken' => false,
+                'inactiveMessage' => sprintf(
+                    'Kampanye "%s" belum aktif atau sudah berakhir, sehingga kupon belum bisa diklaim.',
+                    $campaign->menu_name,
+                ),
+            ]);
+        }
 
         $campaign->load(['merchant:id,brand_name,area,category']);
 

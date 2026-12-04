@@ -33,6 +33,7 @@ interface Props {
     campaign: CampaignPromo | null;
     coupon: ClaimedCoupon | null;
     invalidToken?: boolean;
+    inactiveMessage?: string | null;
 }
 
 const rupiah = (value: number) => `Rp ${Number(value).toLocaleString('id-ID')}`;
@@ -68,7 +69,12 @@ function Countdown({ expiresAt }: { expiresAt: string | null }) {
     return <span className="font-mono font-bold">{`${h}:${m}:${s}`}</span>;
 }
 
-export default function ClaimCoupon({ campaign, coupon, invalidToken }: Props) {
+export default function ClaimCoupon({
+    campaign,
+    coupon,
+    invalidToken,
+    inactiveMessage,
+}: Props) {
     const { post, processing, errors } = useForm<
         Record<string, string | number>
     >({});
@@ -96,7 +102,26 @@ export default function ClaimCoupon({ campaign, coupon, invalidToken }: Props) {
     }
 
     if (!campaign) {
-        return <div className="min-h-screen bg-[#F8FAFC]" />;
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-4">
+                <Head title="Promo Tidak Tersedia - FoodFluence" />
+                <Card className="w-full max-w-sm rounded-3xl border-[#E2E8F0] p-8 text-center">
+                    <AlertCircle className="mx-auto mb-3 h-12 w-12 text-[#F59E0B]" />
+                    <h1 className="font-bold text-[#0F172A]">
+                        Promo belum bisa diklaim
+                    </h1>
+                    <p className="mt-1 text-sm text-[#64748B]">
+                        {inactiveMessage ??
+                            'Tautan promo ini belum aktif atau sudah berakhir.'}
+                    </p>
+                    <Link href="/coupons" className="mt-5 inline-block">
+                        <Button className="rounded-xl bg-[#059669] hover:bg-[#047857]">
+                            Lihat promo lain
+                        </Button>
+                    </Link>
+                </Card>
+            </div>
+        );
     }
 
     const discountAmount =

@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Models\CouponRedemption;
 use App\Models\EscrowTransaction;
 use App\Services\CampaignService;
+use App\Services\CouponService;
 use App\Services\EscrowService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -47,6 +48,7 @@ class CampaignController extends Controller
             'id' => $campaign->id,
             'menu_name' => $campaign->menu_name,
             'slug' => $campaign->slug,
+            'claimable' => in_array($campaign->status, CouponService::CLAIMABLE_STATUSES, true),
             'category' => $campaign->category,
             'status' => $campaign->display_status,
             'raw_status' => $campaign->status,

@@ -5,6 +5,7 @@ use App\Http\Controllers\Cashier\AuthController as CashierAuthController;
 use App\Http\Controllers\Cashier\RedemptionController as CashierRedemptionController;
 use App\Http\Controllers\Coupon\CouponController;
 use App\Http\Controllers\Creator\ApplicationController as CreatorApplicationController;
+use App\Http\Controllers\Creator\CampaignController as CreatorCampaignController;
 use App\Http\Controllers\Creator\DashboardController as CreatorDashboardController;
 use App\Http\Controllers\Creator\MarketplaceController;
 use App\Http\Controllers\Creator\WithdrawalController;
@@ -121,7 +122,7 @@ Route::middleware(['auth', 'role:merchant'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:creator'])->group(function () {
-    Route::inertia('/creator/campaigns', 'creator/campaigns')->name('creator.campaigns');
+    Route::get('/creator/campaigns', [CreatorCampaignController::class, 'index'])->name('creator.campaigns');
 
     Route::get('/creator/dashboard', [CreatorDashboardController::class, 'index'])->name('creator.dashboard');
     Route::get('/creator/analytics', [CreatorDashboardController::class, 'analytics'])->name('creator.analytics');

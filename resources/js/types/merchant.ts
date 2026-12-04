@@ -12,6 +12,7 @@ export type MerchantCampaignRow = {
     id: number;
     menu_name: string;
     slug: string;
+    claimable: boolean;
     category: string | null;
     status: string;
     raw_status: string;

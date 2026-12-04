@@ -15,7 +15,22 @@ import {
 import CreatorLayout from '@/layouts/creator-layout';
 import { useState } from 'react';
 
-export default function CreatorCampaigns() {
+interface CreatorCampaignRow {
+    id: number;
+    slug: string;
+    menu_name: string;
+    status: string;
+    claimable: boolean;
+    quota: number;
+    redeemed: number;
+}
+
+interface Props {
+    couponSlug: string | null;
+    campaigns: CreatorCampaignRow[];
+}
+
+export default function CreatorCampaigns({ couponSlug, campaigns }: Props) {
     const [copied, setCopied] = useState<string | null>(null);
     const [videoInput, setVideoInput] = useState('');
     const [submittedVideo, setSubmittedVideo] = useState(false);
@@ -56,6 +71,60 @@ export default function CreatorCampaigns() {
                         </Button>
                     </Link>
                 </header>
+
+                <div className="mb-6 space-y-3">
+                    <h2 className="text-sm font-bold tracking-wider text-[#475569] uppercase">
+                        Kampanye Kolaborasi Anda ({campaigns.length})
+                    </h2>
+                    {campaigns.length === 0 && (
+                        <Card className="rounded-2xl border-[#E2E8F0]">
+                            <CardContent className="py-8 text-center text-sm text-[#64748B]">
+                                Belum ada kampanye yang disetujui merchant.
+                            </CardContent>
+                        </Card>
+                    )}
+                    {campaigns.map((row) => (
+                        <Card
+                            key={row.id}
+                            className="rounded-2xl border-[#E2E8F0] shadow-sm"
+                        >
+                            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p className="font-semibold text-[#0F172A]">
+                                        {row.menu_name}
+                                    </p>
+                                    <p className="text-xs text-[#64748B]">
+                                        {row.status} · kupon {row.redeemed}/
+                                        {row.quota}
+                                    </p>
+                                </div>
+                                {row.claimable ? (
+                                    <Button
+                                        size="sm"
+                                        onClick={() => handleCopy(row.slug)}
+                                        className="h-9 rounded-xl bg-[#059669] text-xs font-semibold hover:bg-[#047857]"
+                                    >
+                                        {copied === row.slug ? (
+                                            <>
+                                                <Check className="mr-1.5 h-3.5 w-3.5" />
+                                                Tersalin!
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Copy className="mr-1.5 h-3.5 w-3.5" />
+                                                Salin Tautan Kupon
+                                            </>
+                                        )}
+                                    </Button>
+                                ) : (
+                                    <span className="rounded-xl border border-dashed border-[#E2E8F0] px-3 py-2 text-xs font-semibold text-[#94A3B8]">
+                                        Kupon belum aktif
+                                    </span>
+                                )}
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
 
                 <div className="space-y-6">
                     {/* Campaign 1: Active DP Released */}
@@ -103,15 +172,22 @@ export default function CreatorCampaigns() {
                                 </Label>
                                 <div className="flex gap-2">
                                     <Input
-                                        value={`${typeof window !== 'undefined' ? window.location.origin : 'https://foodfluence.id'}/c/andi-kopi`}
+                                        value={
+                                            couponSlug
+                                                ? `${typeof window !== 'undefined' ? window.location.origin : 'https://foodfluence.id'}/c/${couponSlug}`
+                                                : 'Belum ada kampanye aktif'
+                                        }
                                         readOnly
                                         className="h-11 bg-white font-mono text-sm"
                                     />
                                     <Button
-                                        onClick={() => handleCopy('andi-kopi')}
+                                        onClick={() =>
+                                            couponSlug && handleCopy(couponSlug)
+                                        }
+                                        disabled={!couponSlug}
                                         className="h-11 rounded-xl bg-[#059669] px-5 text-sm font-semibold hover:bg-[#047857]"
                                     >
-                                        {copied === 'andi-kopi' ? (
+                                        {couponSlug && copied === couponSlug ? (
                                             <>
                                                 <Check className="mr-1.5 h-4 w-4" />{' '}
                                                 Tersalin!
