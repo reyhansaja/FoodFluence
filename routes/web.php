@@ -11,6 +11,7 @@ use App\Http\Controllers\Creator\WithdrawalController;
 use App\Http\Controllers\Merchant\AnalyticsController as MerchantAnalyticsController;
 use App\Http\Controllers\Merchant\ApplicationController as MerchantApplicationController;
 use App\Http\Controllers\Webhooks\MidtransIrisWebhookController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -85,8 +86,12 @@ Route::middleware(['auth', 'role:creator'])->group(function () {
     Route::post('/creator/applications/{bid}/withdraw', [CreatorApplicationController::class, 'withdraw'])->name('creator.applications.withdraw');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
+Route::middleware(['auth'])->get('/dashboard', function (Request $request) {
+    return redirect()->route(match ($request->user()->role) {
+        'creator' => 'creator.dashboard',
+        'merchant' => 'merchant.dashboard',
+        default => 'home',
+    });
+})->name('dashboard');
 
 require __DIR__.'/settings.php';

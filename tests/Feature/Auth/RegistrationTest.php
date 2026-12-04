@@ -26,13 +26,13 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('merchant.dashboard', absolute: false));
 
     $this->assertDatabaseHas('merchants', ['brand_name' => 'Kopi Test', 'area' => 'Jakarta']);
 });
 
 test('creator registration creates creator profile', function () {
-    $this->post(route('register.store'), [
+    $response = $this->post(route('register.store'), [
         'name' => 'Creator Test',
         'email' => 'creator@example.com',
         'password' => 'password',
@@ -44,5 +44,6 @@ test('creator registration creates creator profile', function () {
     ]);
 
     $this->assertAuthenticated();
+    $response->assertRedirect(route('creator.dashboard', absolute: false));
     $this->assertDatabaseHas('creators', ['username_social' => 'creator_test', 'city' => 'Bandung']);
 });
