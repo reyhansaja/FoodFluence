@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Creator;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -68,6 +68,8 @@ class CreatorSeeder extends Seeder
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make('password123'),
+                'role' => 'creator',
+                'email_verified_at' => now(),
             ]);
 
             // 2. Buat Creator yang terhubung ke User tersebut

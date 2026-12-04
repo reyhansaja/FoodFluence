@@ -1,6 +1,6 @@
 import { ReactNode, useState, useEffect } from 'react';
-import { Link } from '@inertiajs/react';
-import { Menu, X, type LucideIcon } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Menu, X, LogOut, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface DashboardNavItem {
@@ -51,6 +51,8 @@ export function DashboardSidebar({
         ? 'bg-[#ECFDF5] text-[#059669] font-bold shadow-xs'
         : 'bg-[#FFF7ED] text-[#EA580C] font-bold shadow-xs';
     const homeUrl = isMerchant ? '/merchant/dashboard' : '/creator/dashboard';
+    const { auth } = usePage().props;
+    const displayName = auth?.user?.name ?? accountName;
 
     const renderBrandLogo = (showBadge = true) => (
         <Link href={homeUrl} className={`text-xl font-bold ${brandColor} flex items-center gap-2`}>
@@ -91,12 +93,21 @@ export function DashboardSidebar({
     );
 
     const renderAccountFooter = () => (
-        (accountName || accountSubtitle) && (
-            <div className="pt-4 border-t border-[#E2E8F0] mt-auto text-xs text-[#64748B]">
-                {accountName && <p className="font-semibold text-[#0F172A] truncate">{accountName}</p>}
-                {accountSubtitle && <p className={`text-[11px] font-medium mt-0.5 ${brandColor}`}>{accountSubtitle}</p>}
+        <div className="pt-4 border-t border-[#E2E8F0] mt-auto flex items-center gap-2">
+            <div className="min-w-0 flex-1 text-xs text-[#64748B]">
+                {displayName && <p className="font-semibold text-[#0F172A] truncate">{displayName}</p>}
+                {accountSubtitle && <p className={`text-[11px] font-medium mt-0.5 truncate ${brandColor}`}>{accountSubtitle}</p>}
             </div>
-        )
+            <button
+                type="button"
+                onClick={() => router.post('/logout')}
+                title="Keluar"
+                aria-label="Keluar"
+                className="flex-shrink-0 p-2 rounded-xl text-[#94A3B8] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors"
+            >
+                <LogOut className="w-4 h-4" />
+            </button>
+        </div>
     );
 
     return (

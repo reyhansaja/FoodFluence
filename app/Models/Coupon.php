@@ -2,23 +2,36 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Coupon pelanggan. `token_hash` menyimpan SHA-256 token QR (bukan plaintext).
+ * Kode manual tidak disimpan; diturunkan dari token (lihat CouponService::displayCode).
+ */
 class Coupon extends Model
 {
     use HasFactory;
 
     protected $fillable = [
         'campaign_id',
-        'token',
+        'token_hash',
+        'public_code_hash',
+        'claimed_fingerprint',
         'slug',
         'status',
         'claimed_at',
         'redeemed_at',
         'expires_at',
+    ];
+
+    protected $hidden = [
+        'token_hash',
+        'public_code_hash',
+        'claimed_fingerprint',
     ];
 
     protected $casts = [
@@ -37,5 +50,20 @@ class Coupon extends Model
     public function redemptions(): HasMany
     {
         return $this->hasMany(CouponRedemption::class);
+    }
+
+    public function getIsExpiredAttribute(): bool
+    {
+        return $this->status === 'claimed' && $this->expires_at?->isPast() === true;
+    }
+
+    public function scopeByToken(Builder $query, string $token): Builder
+    {
+        return $query->where('token_hash', hash('sha256', $token));
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['claimed', 'redeemed']);
     }
 }

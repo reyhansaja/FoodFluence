@@ -19,6 +19,7 @@ class Cashier extends Model
     ];
 
     protected $casts = [
+        'pin_code' => 'hashed',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

@@ -6,6 +6,7 @@ import {
     MessageSquare,
     History,
     Settings,
+    BarChart3,
 } from 'lucide-react';
 import { DashboardSidebar, type DashboardNavItem } from '@/components/dashboard-sidebar';
 
@@ -19,6 +20,7 @@ const navItems: DashboardNavItem[] = [
     { href: '/merchant/ai-calculator', label: 'Kalkulator AI & Buat Kampanye', icon: Calculator },
     { href: '/merchant/campaigns/bids', label: 'Lowongan & Seleksi Bid', icon: Users },
     { href: '/merchant/campaigns', label: 'Kampanye Aktif', icon: MessageSquare },
+    { href: '/merchant/analytics', label: 'Verifikasi Analitik', icon: BarChart3 },
     { href: '/merchant/escrow-history', label: 'Riwayat Escrow & Refund', icon: History },
     { href: '/merchant/settings', label: 'Pengaturan Gerai & PIN Kasir', icon: Settings },
 ];

@@ -12,8 +12,8 @@ class Creator extends Model
     protected $fillable = [
         'user_id',
         'username_social',
-        'base_dp_rateset',
-        'portfolio_url',
+        'base_dp_rate',
+        'portofolio_url',
         'city',
         'wallet_balance',
         'pending_escrow_balance',

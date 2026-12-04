@@ -1,243 +1,151 @@
 import { Head, Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Wallet, Banknote, Link2, Copy, Check, TrendingUp, ArrowUpRight, BarChart2, DollarSign } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Wallet, Video, CheckCircle2, Eye, Ticket, TrendingUp } from 'lucide-react';
 import CreatorLayout from '@/layouts/creator-layout';
-import { useState } from 'react';
 
-export default function CreatorDashboard() {
-    const [copied, setCopied] = useState(false);
+interface Job {
+    id: number;
+    menu_name: string;
+    brand_name: string | null;
+    city: string | null;
+    status: string;
+    coupons_redeemed: number;
+    coupon_quota: number;
+    earnings: number;
+    starts_at: string | null;
+}
 
-    const handleCopy = () => {
-        const fullUrl = `${window.location.origin}/c/andi-kopi`;
-        navigator.clipboard.writeText(fullUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+interface Props {
+    creator: { username: string; city: string; base_dp_rate: number };
+    stats: {
+        total_campaigns: number;
+        active_campaigns: number;
+        completed_campaigns: number;
+        total_views: number;
+        coupons_claimed: number;
+        coupons_redeemed: number;
+        conversion_rate: number;
+        total_earnings: number;
+        available_balance: number;
     };
+    jobs: Job[];
+    monthlyEarnings: { month: string; amount: number }[];
+}
+
+const rupiah = (value: number) => `Rp ${Number(value).toLocaleString('id-ID')}`;
+
+export default function CreatorDashboard({ creator, stats, jobs, monthlyEarnings }: Props) {
+    const maxEarning = Math.max(1, ...monthlyEarnings.map((row) => row.amount));
+
     return (
         <CreatorLayout activeItem="/creator/dashboard">
             <Head title="Dasbor Kreator - FoodFluence" />
-            
+
             <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
-                <header className="mb-8">
-                    <div className="flex items-center justify-between mb-2">
-                        <h1 className="text-2xl font-bold text-[#0F172A]">Andi Kuliner</h1>
-                        <Badge className="bg-[#ECFDF5] text-[#059669] border border-[#059669]/20 text-xs font-bold px-2 py-1">Verified Creator</Badge>
-                    </div>
-                    <p className="text-[#475569] text-sm">@andi.kuliner • 12.5K Followers • ER 4.5%</p>
+                <header className="mb-6">
+                    <h1 className="text-2xl font-bold text-[#0F172A]">Halo, @{creator.username}</h1>
+                    <p className="text-sm text-[#475569] mt-1">{creator.city} · rate card {rupiah(creator.base_dp_rate)}</p>
                 </header>
 
-                {/* Wallet Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                    <Card className="bg-white border-[#E2E8F0] shadow-sm rounded-2xl relative overflow-hidden">
-                        <CardContent className="p-6">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-2 bg-[#ECFDF5] rounded-lg">
-                                    <Wallet className="w-5 h-5 text-[#059669]" />
-                                </div>
-                                <div className="flex items-center gap-2 text-xs text-[#10B981] font-semibold">
-                                    <ArrowUpRight className="w-3 h-3" />
-                                    <span>+Rp 45.000 minggu ini</span>
-                                </div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <Card className="rounded-2xl border-[#E2E8F0]">
+                        <CardContent className="p-4">
+                            <p className="text-[11px] uppercase text-[#64748B] font-semibold flex items-center gap-1"><Wallet className="w-3.5 h-3.5" /> Saldo tersedia</p>
+                            <p className="text-xl font-bold text-[#059669] mt-1">{rupiah(stats.available_balance)}</p>
+                        </CardContent>
+                    </Card>
+                    <Card className="rounded-2xl border-[#E2E8F0]">
+                        <CardContent className="p-4">
+                            <p className="text-[11px] uppercase text-[#64748B] font-semibold flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5" /> Total pendapatan</p>
+                            <p className="text-xl font-bold text-[#0F172A] mt-1">{rupiah(stats.total_earnings)}</p>
+                        </CardContent>
+                    </Card>
+                    <Card className="rounded-2xl border-[#E2E8F0]">
+                        <CardContent className="p-4">
+                            <p className="text-[11px] uppercase text-[#64748B] font-semibold flex items-center gap-1"><Ticket className="w-3.5 h-3.5" /> Kupon dipakai</p>
+                            <p className="text-xl font-bold text-[#0F172A] mt-1">{stats.coupons_redeemed}/{stats.coupons_claimed}</p>
+                            <p className="text-[11px] text-[#64748B] mt-0.5">konversi {stats.conversion_rate}%</p>
+                        </CardContent>
+                    </Card>
+                    <Card className="rounded-2xl border-[#E2E8F0]">
+                        <CardContent className="p-4">
+                            <p className="text-[11px] uppercase text-[#64748B] font-semibold flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> Total views</p>
+                            <p className="text-xl font-bold text-[#0F172A] mt-1">{stats.total_views.toLocaleString('id-ID')}</p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 mb-8">
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 text-center">
+                        <p className="text-2xl font-bold text-[#0F172A]">{stats.total_campaigns}</p>
+                        <p className="text-xs text-[#64748B]">Total kampanye</p>
+                    </div>
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 text-center">
+                        <p className="text-2xl font-bold text-[#059669]">{stats.active_campaigns}</p>
+                        <p className="text-xs text-[#64748B]">Berjalan</p>
+                    </div>
+                    <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 text-center">
+                        <p className="text-2xl font-bold text-[#0F172A]">{stats.completed_campaigns}</p>
+                        <p className="text-xs text-[#64748B]">Selesai</p>
+                    </div>
+                </div>
+
+                <Card className="rounded-2xl border-[#E2E8F0] mb-8">
+                    <CardContent className="p-5">
+                        <h2 className="font-bold text-[#0F172A] mb-4">Pendapatan per bulan</h2>
+                        {monthlyEarnings.length === 0 ? (
+                            <p className="text-sm text-[#64748B]">Belum ada pendapatan tercatat.</p>
+                        ) : (
+                            <div className="flex items-end gap-4 h-40">
+                                {monthlyEarnings.map((row) => (
+                                    <div key={row.month} className="flex-1 flex flex-col items-center gap-2">
+                                        <div
+                                            className="w-full bg-[#059669] rounded-t-lg"
+                                            style={{ height: `${Math.max(6, (row.amount / maxEarning) * 120)}px` }}
+                                            title={rupiah(row.amount)}
+                                        />
+                                        <span className="text-[10px] text-[#64748B]">{row.month}</span>
+                                    </div>
+                                ))}
                             </div>
-                            <p className="text-[#475569] text-xs font-semibold uppercase tracking-wider mb-1">Saldo Dapat Ditarik</p>
-                            <h3 className="text-2xl font-bold text-[#0F172A] tabular-nums mb-4">Rp 245.000</h3>
-                            <Link href="/creator/withdrawals" className="block w-full">
-                                <Button className="w-full bg-[#059669] hover:bg-[#047857] rounded-xl h-10 shadow-sm font-semibold text-sm">
-                                    <DollarSign className="w-4 h-4 mr-2" /> Tarik Dana (Disbursement)
-                                </Button>
+                        )}
+                    </CardContent>
+                </Card>
+
+                <Card className="rounded-2xl border-[#E2E8F0]">
+                    <CardContent className="p-5">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="font-bold text-[#0F172A] flex items-center gap-2"><Video className="w-4 h-4" /> Riwayat pekerjaan</h2>
+                            <Link href="/creator/marketplace">
+                                <Button variant="outline" className="rounded-xl border-[#E2E8F0] text-sm">Cari kampanye</Button>
                             </Link>
-                        </CardContent>
-                    </Card>
+                        </div>
 
-                    <Card className="bg-white border-[#E2E8F0] shadow-sm rounded-2xl relative overflow-hidden">
-                        <CardContent className="p-6">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-2 bg-[#FFFBEB] rounded-lg">
-                                    <Banknote className="w-5 h-5 text-[#F59E0B]" />
-                                </div>
-                                <Badge className="bg-[#FFFBEB] text-[#F59E0B] text-[10px] font-bold px-2 py-1">Pending</Badge>
+                        {jobs.length === 0 ? (
+                            <p className="text-sm text-[#64748B]">Belum ada kampanye yang diterima. Ajukan diri di bursa kampanye.</p>
+                        ) : (
+                            <div className="divide-y divide-[#E2E8F0]">
+                                {jobs.map((job) => (
+                                    <div key={job.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div>
+                                            <p className="font-semibold text-[#0F172A] text-sm flex items-center gap-2">
+                                                {job.menu_name}
+                                                <Badge className="bg-[#F1F5F9] text-[#475569] text-[10px] font-bold">{job.status.replace('_', ' ')}</Badge>
+                                            </p>
+                                            <p className="text-xs text-[#64748B]">{job.brand_name} · {job.city}</p>
+                                        </div>
+                                        <div className="text-right text-xs">
+                                            <p className="font-semibold text-[#0F172A]">{job.coupons_redeemed}/{job.coupon_quota} kupon</p>
+                                            <p className="text-[#059669] flex items-center justify-end gap-1"><CheckCircle2 className="w-3 h-3" /> {rupiah(job.earnings)}</p>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
-                            <p className="text-[#475569] text-xs font-semibold uppercase tracking-wider mb-1">Dana Tertahan di Escrow</p>
-                            <h3 className="text-2xl font-bold text-[#0F172A] tabular-nums mb-4">Rp 100.000</h3>
-                            <p className="text-xs text-[#94A3B8]">Pending DP dari 2 kampanye aktif</p>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Active Campaigns */}
-                    <div className="lg:col-span-2 space-y-6">
-                        <Card className="border-[#E2E8F0] shadow-sm rounded-xl">
-                            <CardContent className="p-6">
-                                <div className="flex justify-between items-center mb-6">
-                                    <h2 className="font-bold text-[#0F172A]">Kampanye Aktif</h2>
-                                    <Badge className="bg-[#FFF7ED] text-[#EA580C] text-[10px] font-bold px-2 py-1">2 Aktif</Badge>
-                                </div>
-
-                                {/* Campaign 1 */}
-                                <div className="border-b border-[#E2E8F0] pb-6 mb-6 last:border-0 last:pb-0 last:mb-0">
-                                    <div className="flex items-start justify-between gap-4 mb-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-[#E2E8F0] flex items-center justify-center">
-                                                <BarChart2 className="w-5 h-5 text-[#94A3B8]" />
-                                            </div>
-                                            <div>
-                                                <h3 className="font-semibold text-[#0F172A]">Kopi Kenangan - Es Kopi Susu</h3>
-                                                <p className="text-xs text-[#475569]">DP Rp100.000 + Komisi Rp3.000/scan</p>
-                                            </div>
-                                        </div>
-                                        <Badge className="bg-[#ECFDF5] text-[#10B981] border border-[#10B981]/20 text-xs font-bold px-2 py-1">DP_RELEASED</Badge>
-                                    </div>
-
-                                    {/* Unique Coupon Link */}
-                                    <div className="mb-4">
-                                        <Label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Tautan Klaim Kupon Unik</Label>
-                                        <div className="flex gap-2">
-                                            <Input 
-                                                value="foodfluence.id/c/andi-kopi" 
-                                                readOnly 
-                                                className="flex-1 bg-[#F8FAFC] font-mono text-sm"
-                                            />
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={handleCopy}
-                                                className="h-10 px-3 rounded-lg"
-                                            >
-                                                {copied ? <Check className="w-4 h-4 text-[#059669]" /> : <Copy className="w-4 h-4" />}
-                                            </Button>
-                                        </div>
-                                    </div>
-
-                                    {/* Video Link Submission */}
-                                    <div className="mb-4">
-                                        <Label className="block text-xs font-semibold text-[#475569] uppercase tracking-wider mb-2">Submit Link Video Tayang (Cairkan DP)</Label>
-                                        <div className="flex gap-2">
-                                            <Input 
-                                                placeholder="https://tiktok.com/@andi.kuliner/video/..." 
-                                                className="flex-1 text-sm"
-                                            />
-                                            <Button className="bg-[#059669] hover:bg-[#047857] rounded-xl h-10 px-4 font-semibold text-sm">
-                                                Kirim & Verifikasi
-                                            </Button>
-                                        </div>
-                                    </div>
-
-                                    {/* Progress Bar */}
-                                    <div className="pt-4 border-t border-[#E2E8F0]">
-                                        <div className="flex justify-between text-xs font-semibold text-[#475569] mb-2">
-                                            <span>Progres Kupon</span>
-                                            <span>18 / 50 (36%)</span>
-                                        </div>
-                                        <div className="h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                            <div className="h-full bg-[#EA580C] rounded-full" style={{ width: '36%' }}></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Campaign 2 */}
-                                <div className="pt-4 border-t border-[#E2E8F0]">
-                                    <div className="flex items-start justify-between gap-4 mb-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-[#E2E8F0] flex items-center justify-center">
-                                                <BarChart2 className="w-5 h-5 text-[#94A3B8]" />
-                                            </div>
-                                            <div>
-                                                <h3 className="font-semibold text-[#0F172A]">Warung Pak Budi - Sate Ayam</h3>
-                                                <p className="text-xs text-[#475569]">DP Rp80.000 + Komisi Rp2.500/scan</p>
-                                            </div>
-                                        </div>
-                                        <Badge className="bg-[#FFF7ED] text-[#EA580C] border border-[#EA580C]/20 text-xs font-bold px-2 py-1">ESCROW_FUNDED</Badge>
-                                    </div>
-                                    <div className="pt-4">
-                                        <div className="flex justify-between text-xs font-semibold text-[#475569] mb-2">
-                                            <span>Progres Kupon</span>
-                                            <span>12 / 40 (30%)</span>
-                                        </div>
-                                        <div className="h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
-                                            <div className="h-full bg-[#EA580C] rounded-full" style={{ width: '30%' }}></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Conversion Chart */}
-                        <Card className="border-[#E2E8F0] shadow-sm rounded-xl">
-                            <CardContent className="p-6">
-                                <h3 className="font-bold text-[#0F172A] mb-6">Konversi Kasir (7 Hari Terakhir)</h3>
-                                <div className="h-48 bg-white rounded border border-[#E2E8F0] relative overflow-hidden">
-                                    {/* Simple bar chart using divs */}
-                                    <div className="flex items-end justify-center h-full p-4 gap-3">
-                                        {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day, i) => (
-                                            <div key={day} className="flex-1 flex flex-col items-center justify-end min-w-0">
-                                                <div className="w-full bg-[#059669] rounded-t transition-all hover:bg-[#047857]" style={{ height: `${[35, 62, 48, 71, 89, 95, 67][i]}%` }}></div>
-                                                <span className="text-[10px] text-[#94A3B8] mt-2">{day}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    {/* Grid lines */}
-                                    <div className="absolute inset-0 flex flex-col justify-between p-4 pointer-events-none">
-                                        <div className="border-t border-[#E2E8F0]/50"></div>
-                                        <div className="border-t border-[#E2E8F0]/50"></div>
-                                        <div className="border-t border-[#E2E8F0]/50"></div>
-                                    </div>
-                                </div>
-                                <p className="text-center text-xs text-[#94A3B8] mt-4">Biru = Klik Tautan, Hijau = Kupon Tervalidasi</p>
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    {/* Quick Stats & Actions */}
-                    <div className="space-y-6">
-                        <Card className="border-[#E2E8F0] shadow-sm rounded-xl">
-                            <CardContent className="p-6">
-                                <h3 className="font-bold text-[#0F172A] mb-4">Ringkasan Pendapatan</h3>
-                                <div className="space-y-3">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-[#475569]">Total DP Dicairkan</span>
-                                        <span className="font-bold text-[#0F172A] tabular-nums">Rp 1.200.000</span>
-                                    </div>
-                                    <div className="flex justify-between text-sm">
-                                        <span className="text-[#475569]">Total Komisi Kupon</span>
-                                        <span className="font-bold text-[#059669] tabular-nums">Rp 870.000</span>
-                                    </div>
-                                    <div className="pt-3 border-t border-[#E2E8F0] flex justify-between text-base font-bold">
-                                        <span className="text-[#0F172A]">Total Pendapatan</span>
-                                        <span className="text-[#059669] tabular-nums">Rp 2.070.000</span>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        <Card className="border-[#E2E8F0] shadow-sm rounded-xl">
-                            <CardContent className="p-6">
-                                <h3 className="font-bold text-[#0F172A] mb-4">Pintasan Cepat</h3>
-                                <div className="space-y-2">
-                                    <Link href="/creator/marketplace" className="block">
-                                        <Button variant="outline" className="w-full justify-start h-11 rounded-xl border-[#E2E8F0] hover:border-[#EA580C] hover:bg-[#FFF7ED] group transition-all text-xs font-semibold">
-                                            <Link2 className="w-4 h-4 text-[#475569] group-hover:text-[#EA580C] mr-2" /> Buka Bursa Kampanye
-                                        </Button>
-                                    </Link>
-                                    <Link href="/creator/withdrawals" className="block">
-                                        <Button variant="outline" className="w-full justify-start h-11 rounded-xl border-[#E2E8F0] hover:border-[#059669] hover:bg-[#ECFDF5] group transition-all text-xs font-semibold">
-                                            <Wallet className="w-4 h-4 text-[#475569] group-hover:text-[#059669] mr-2" /> Lihat Riwayat Penarikan
-                                        </Button>
-                                    </Link>
-                                    <Link href="/creator/analytics" className="block">
-                                        <Button variant="outline" className="w-full justify-start h-11 rounded-xl border-[#E2E8F0] hover:border-[#059669] hover:bg-[#ECFDF5] group transition-all text-xs font-semibold">
-                                            <BarChart2 className="w-4 h-4 text-[#475569] group-hover:text-[#059669] mr-2" /> Analitik Lengkap
-                                        </Button>
-                                    </Link>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
         </CreatorLayout>
     );

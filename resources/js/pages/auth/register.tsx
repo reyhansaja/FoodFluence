@@ -130,6 +130,7 @@ export default function Register({ passwordRules }: Props) {
                         <Form {...store.form()} resetOnSuccess={['password', 'password_confirmation']} className="space-y-4">
                             {({ processing, errors }) => (
                                 <>
+                                    <input type="hidden" name="role" value={role} />
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
                                             <Label htmlFor="name" className="text-sm font-medium text-[#475569]">
@@ -219,7 +220,7 @@ export default function Register({ passwordRules }: Props) {
                                                     <Label htmlFor="category" className="text-sm font-medium text-[#475569]">
                                                         Kategori Kuliner
                                                     </Label>
-                                                    <Select>
+                                                    <Select name="category">
                                                         <SelectTrigger>
                                                             <SelectValue placeholder="Pilih kategori" />
                                                         </SelectTrigger>
