@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Creator;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -11,6 +11,15 @@ class CreatorSeeder extends Seeder
 {
     public function run(): void
     {
+        // Approximate city-center coordinates per kota kreator.
+        $coordinates = [
+            'Jakarta' => [-6.2088, 106.8456],
+            'Bandung' => [-6.9175, 107.6191],
+            'Yogyakarta' => [-7.7956, 110.3695],
+            'Surabaya' => [-7.2575, 112.7521],
+            'Bali' => [-8.4095, 115.1889],
+        ];
+
         $creatorsData = [
             [
                 'name' => 'Foodie Jakarta',
@@ -77,6 +86,8 @@ class CreatorSeeder extends Seeder
                 'base_dp_rate' => $data['base_dp_rate'],
                 'portofolio_url' => $data['portofolio_url'],
                 'city' => $data['city'],
+                'latitude' => $coordinates[$data['city']][0] ?? null,
+                'longitude' => $coordinates[$data['city']][1] ?? null,
                 'wallet_balance' => 0.00,
                 'pending_escrow_balance' => 0.00,
             ]);

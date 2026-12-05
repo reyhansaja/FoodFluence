@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'n8n' => [
+        'ai_match_webhook' => env('WEBHOOK_URL_PRODUCTION'),
+    ],
+
 ];

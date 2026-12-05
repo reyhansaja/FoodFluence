@@ -12,15 +12,19 @@ class Creator extends Model
     protected $fillable = [
         'user_id',
         'username_social',
-        'base_dp_rateset',
-        'portfolio_url',
+        'base_dp_rate',
+        'portofolio_url',
         'city',
+        'latitude',
+        'longitude',
         'wallet_balance',
         'pending_escrow_balance',
     ];
 
     protected $casts = [
         'base_dp_rate' => 'decimal:2',
+        'latitude' => 'decimal:7',
+        'longitude' => 'decimal:7',
         'wallet_balance' => 'decimal:2',
         'pending_escrow_balance' => 'decimal:2',
         'created_at' => 'datetime',

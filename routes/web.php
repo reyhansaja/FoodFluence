@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AiMatchController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -7,6 +8,7 @@ Route::inertia('/', 'welcome')->name('home');
 // FoodFluence Core MVP Routes
 Route::inertia('/merchant/dashboard', 'merchant/dashboard')->name('merchant.dashboard');
 Route::inertia('/merchant/ai-calculator', 'merchant/ai-calculator')->name('merchant.ai-calculator');
+Route::post('/merchant/ai-match', [AiMatchController::class, 'recommend'])->name('merchant.ai-match');
 Route::inertia('/merchant/campaigns/bids', 'merchant/bids')->name('merchant.bids');
 Route::inertia('/merchant/campaigns', 'merchant/campaigns')->name('merchant.campaigns');
 Route::inertia('/merchant/escrow-history', 'merchant/escrow-history')->name('merchant.escrow-history');
