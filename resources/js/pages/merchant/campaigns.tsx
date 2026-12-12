@@ -416,7 +416,7 @@ export default function MerchantCampaigns({
                 <div className="mt-8 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white p-4 text-xs text-[#475569]">
                     <ShieldCheck className="h-4 w-4 text-[#059669]" />
                     Dana escrow hanya dicairkan setelah pembayaran terverifikasi
-                    webhook Midtrans. Status kampanye tidak berubah dari respons
+                    callback Xendit. Status kampanye tidak berubah dari respons
                     frontend.
                 </div>
             </div>

@@ -71,12 +71,13 @@ export type ApplicationRow = {
 
 export type TransactionRow = {
     id: number;
-    order_id: string;
+    external_id: string;
     type: string;
     campaign: string | null;
     amount: number;
     status: string;
     payment_method: string | null;
+    invoice_url: string | null;
     created_at: string | null;
 };
 

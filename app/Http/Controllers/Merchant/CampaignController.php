@@ -7,6 +7,7 @@ use App\Http\Requests\Merchant\CampaignRequest;
 use App\Models\Campaign;
 use App\Models\CouponRedemption;
 use App\Models\EscrowTransaction;
+use App\Models\PaymentTransaction;
 use App\Services\CampaignService;
 use App\Services\CouponService;
 use App\Services\EscrowService;
@@ -174,9 +175,9 @@ class CampaignController extends Controller
                 'redeemed' => $row->total_redeemed,
                 'sales' => (float) $row->total_sales,
             ])->all(),
-            'transactions' => $campaign->midtransTransactions()->latest()->limit(10)->get()->map(fn ($trx): array => [
+            'transactions' => $campaign->paymentTransactions()->latest()->limit(10)->get()->map(fn (PaymentTransaction $trx): array => [
                 'id' => $trx->id,
-                'order_id' => $trx->order_id,
+                'external_id' => $trx->external_id,
                 'type' => strtoupper($trx->type),
                 'amount' => (float) $trx->amount,
                 'status' => strtoupper($trx->status),

@@ -7,7 +7,7 @@ use App\Models\EscrowTransaction;
 use App\Models\Merchant;
 use App\Models\MerchantActivityLog;
 use App\Models\MerchantBankAccount;
-use App\Models\MidtransTransaction;
+use App\Models\PaymentTransaction;
 use Illuminate\Support\Facades\DB;
 
 class EscrowService
@@ -35,29 +35,29 @@ class EscrowService
 
     public function hasPendingRefund(Campaign $campaign): bool
     {
-        return MidtransTransaction::query()
+        return PaymentTransaction::query()
             ->where('campaign_id', $campaign->id)
-            ->where('type', MidtransTransaction::TYPE_REFUND)
-            ->whereIn('status', ['pending', 'refund_pending'])
+            ->where('type', PaymentTransaction::TYPE_REFUND)
+            ->whereIn('status', ['pending', 'refund_pending', 'processing'])
             ->exists();
     }
 
     /**
-     * Catat pembayaran deposit yang sudah settlement dari Midtrans.
-     * Idempotent: transaksi yang sudah sukses tidak dicatat dua kali.
+     * Catat deposit yang sudah dibayar lewat Xendit Invoice.
+     * Idempotent: transaksi yang sudah paid tidak dicatat dua kali.
      */
-    public function applyDepositPaid(MidtransTransaction $transaction): bool
+    public function applyDepositPaid(PaymentTransaction $transaction): bool
     {
         return DB::transaction(function () use ($transaction): bool {
-            /** @var MidtransTransaction $locked */
-            $locked = MidtransTransaction::query()->whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+            /** @var PaymentTransaction $locked */
+            $locked = PaymentTransaction::query()->whereKey($transaction->id)->lockForUpdate()->firstOrFail();
 
-            if ($locked->status === 'success') {
+            if ($locked->status === 'paid') {
                 return false;
             }
 
             $locked->update([
-                'status' => 'success',
+                'status' => 'paid',
                 'paid_at' => $locked->paid_at ?? now(),
             ]);
 
@@ -70,10 +70,10 @@ class EscrowService
                 'type' => 'coupon_deposit',
                 'amount' => (float) $locked->amount,
                 'status' => 'completed',
-                'payment_gateway_ref' => $locked->order_id,
+                'payment_gateway_ref' => $locked->external_id,
                 'metadata' => [
-                    'midtrans_transaction_id' => $locked->id,
-                    'source' => 'midtrans_snap',
+                    'payment_transaction_id' => $locked->id,
+                    'source' => 'xendit_invoice',
                 ],
             ]);
 
@@ -95,18 +95,18 @@ class EscrowService
     /**
      * @param  array<string, mixed>  $gatewayResponse
      */
-    public function createRefund(Merchant $merchant, Campaign $campaign, MerchantBankAccount $bankAccount, float $amount, array $gatewayResponse = []): MidtransTransaction
+    public function createRefund(Merchant $merchant, Campaign $campaign, MerchantBankAccount $bankAccount, float $amount, array $gatewayResponse = []): PaymentTransaction
     {
-        return DB::transaction(function () use ($merchant, $campaign, $bankAccount, $amount, $gatewayResponse): MidtransTransaction {
-            $refund = MidtransTransaction::create([
+        return DB::transaction(function () use ($merchant, $campaign, $bankAccount, $amount, $gatewayResponse): PaymentTransaction {
+            $refund = PaymentTransaction::create([
                 'merchant_id' => $merchant->id,
                 'campaign_id' => $campaign->id,
-                'type' => MidtransTransaction::TYPE_REFUND,
-                'order_id' => 'REF-'.$campaign->id.'-'.strtoupper(bin2hex(random_bytes(6))),
+                'type' => PaymentTransaction::TYPE_REFUND,
+                'external_id' => 'REF-'.$campaign->id.'-'.strtoupper(bin2hex(random_bytes(6))),
                 'amount' => $amount,
                 'status' => 'refund_pending',
-                'payment_method' => 'iris',
-                'gateway_ref' => $gatewayResponse['reference_no'] ?? null,
+                'payment_method' => 'xendit_payout',
+                'gateway_ref' => $gatewayResponse['id'] ?? null,
                 'raw_payload' => $gatewayResponse ?: null,
             ]);
 
@@ -117,9 +117,9 @@ class EscrowService
                 'type' => 'refund',
                 'amount' => -$amount,
                 'status' => 'pending',
-                'payment_gateway_ref' => $refund->order_id,
+                'payment_gateway_ref' => $refund->external_id,
                 'metadata' => [
-                    'midtrans_transaction_id' => $refund->id,
+                    'payment_transaction_id' => $refund->id,
                     'bank_account_id' => $bankAccount->id,
                 ],
             ]);
@@ -135,22 +135,22 @@ class EscrowService
         });
     }
 
-    public function applyRefundStatus(MidtransTransaction $transaction, string $status): void
+    public function applyRefundStatus(PaymentTransaction $transaction, string $status): void
     {
         DB::transaction(function () use ($transaction, $status): void {
-            /** @var MidtransTransaction $locked */
-            $locked = MidtransTransaction::query()->whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+            /** @var PaymentTransaction $locked */
+            $locked = PaymentTransaction::query()->whereKey($transaction->id)->lockForUpdate()->firstOrFail();
 
             $locked->update(['status' => $status]);
 
             EscrowTransaction::query()
-                ->where('payment_gateway_ref', $locked->order_id)
-                ->update(['status' => $status === 'refunded' ? 'completed' : 'failed']);
+                ->where('payment_gateway_ref', $locked->external_id)
+                ->update(['status' => in_array($status, ['refunded', 'completed'], true) ? 'completed' : 'failed']);
 
             MerchantActivityLog::record(
                 $locked->merchant_id,
                 'refund_'.$status,
-                sprintf('Refund %s untuk transaksi %s.', $status, $locked->order_id),
+                sprintf('Refund %s untuk transaksi %s.', $status, $locked->external_id),
                 $locked->campaign_id,
             );
         });

@@ -68,7 +68,7 @@ type Props = {
     }[];
     transactions: {
         id: number;
-        order_id: string;
+        external_id: string;
         type: string;
         amount: number;
         status: string;
@@ -455,7 +455,7 @@ export default function CampaignShow({
                         <Card className="rounded-2xl border-[#E2E8F0] bg-white shadow-sm">
                             <CardContent className="p-6">
                                 <h2 className="mb-3 font-bold text-[#0F172A]">
-                                    Transaksi Midtrans
+                                    Transaksi Pembayaran
                                 </h2>
                                 <div className="space-y-2">
                                     {transactions.length === 0 && (
@@ -470,7 +470,7 @@ export default function CampaignShow({
                                         >
                                             <div className="flex justify-between">
                                                 <span className="font-mono text-[#0F172A]">
-                                                    {transaction.order_id}
+                                                    {transaction.external_id}
                                                 </span>
                                                 <span className="font-bold">
                                                     {transaction.status}

@@ -13,21 +13,14 @@ import {
 } from 'lucide-react';
 import MerchantLayout from '@/layouts/merchant-layout';
 import { rupiah } from '@/types/merchant';
-import { useEffect, useState } from 'react';
-
-declare global {
-    interface Window {
-        snap?: {
-            pay: (token: string, options?: Record<string, unknown>) => void;
-        };
-    }
-}
+import { useState } from 'react';
 
 type Props = {
     campaign: {
         id: number;
         menu_name: string;
         status: string;
+        is_funded: boolean;
         creator: { name: string | null; username: string | null } | null;
         base_dp: number;
         commission: number;
@@ -41,9 +34,7 @@ type Props = {
         mou_number: string;
     };
     merchant: { brand_name: string };
-    midtransClientKey: string | null;
-    midtransConfigured: boolean;
-    snapScriptUrl: string;
+    xenditConfigured: boolean;
 };
 
 const csrfToken = (): string => {
@@ -55,52 +46,12 @@ const csrfToken = (): string => {
 export default function EscrowCheckout({
     campaign,
     merchant,
-    midtransClientKey,
-    midtransConfigured,
-    snapScriptUrl,
+    xenditConfigured,
 }: Props) {
     const [signed, setSigned] = useState(true);
     const [processing, setProcessing] = useState(false);
-    const [paid, setPaid] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!midtransClientKey || window.snap) {
-            return;
-        }
-
-        const script = document.createElement('script');
-        script.src = snapScriptUrl;
-        script.setAttribute('data-client-key', midtransClientKey);
-        script.async = true;
-        document.body.appendChild(script);
-
-        return () => {
-            script.remove();
-        };
-    }, [midtransClientKey, snapScriptUrl]);
-
-    const pollStatus = async (): Promise<void> => {
-        for (let attempt = 0; attempt < 10; attempt++) {
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-            const response = await fetch(
-                `/merchant/campaigns/${campaign.id}/payment-status`,
-                { headers: { Accept: 'application/json' } },
-            );
-            const payload = (await response.json()) as { status: string };
-
-            if (payload.status === 'success') {
-                setPaid(true);
-                setMessage('Pembayaran terverifikasi. Kampanye kini aktif.');
-
-                return;
-            }
-        }
-
-        setMessage(
-            'Pembayaran sedang diproses. Status akan diperbarui setelah webhook Midtrans diterima.',
-        );
-    };
+    const paid = campaign.is_funded;
 
     const handlePay = async () => {
         setProcessing(true);
@@ -121,45 +72,20 @@ export default function EscrowCheckout({
 
             const payload = (await response.json()) as {
                 message?: string;
-                snap_token?: string;
+                invoice_url?: string;
             };
 
-            if (!response.ok || !payload.snap_token) {
+            if (!response.ok || !payload.invoice_url) {
                 setMessage(
-                    payload.message ?? 'Gagal membuat transaksi pembayaran.',
+                    payload.message ?? 'Gagal membuat invoice pembayaran.',
                 );
                 setProcessing(false);
 
                 return;
             }
 
-            if (!window.snap) {
-                setMessage(
-                    'Snap.js belum termuat. Periksa koneksi ke Midtrans atau konfigurasi client key.',
-                );
-                setProcessing(false);
-
-                return;
-            }
-
-            window.snap.pay(payload.snap_token, {
-                onSuccess: () => {
-                    void pollStatus().finally(() => setProcessing(false));
-                },
-                onPending: () => {
-                    setMessage(
-                        'Pembayaran pending. Selesaikan pembayaran sesuai instruksi Midtrans.',
-                    );
-                    setProcessing(false);
-                },
-                onError: () => {
-                    setMessage('Pembayaran gagal diproses Midtrans.');
-                    setProcessing(false);
-                },
-                onClose: () => {
-                    setProcessing(false);
-                },
-            });
+            // Invoice Xendit adalah halaman hosted: alihkan tab ini ke sana.
+            window.location.assign(payload.invoice_url);
         } catch {
             setMessage('Tidak dapat menghubungi server pembayaran.');
             setProcessing(false);
@@ -318,15 +244,14 @@ export default function EscrowCheckout({
                                     </div>
                                 </div>
 
-                                {!midtransConfigured && (
+                                {!xenditConfigured && (
                                     <div className="flex gap-3 rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] p-4">
                                         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706]" />
                                         <p className="text-xs leading-relaxed text-[#92400E]">
-                                            Server key Midtrans belum
-                                            dikonfigurasi. Isi
-                                            MIDTRANS_SERVER_KEY dan
-                                            MIDTRANS_CLIENT_KEY pada .env untuk
-                                            membuka Snap Checkout. Tombol
+                                            Secret key Xendit belum
+                                            dikonfigurasi. Isi XENDIT_SECRET_KEY
+                                            dan XENDIT_CALLBACK_TOKEN pada .env
+                                            untuk membuka Invoice Xendit. Tombol
                                             pembayaran dinonaktifkan.
                                         </p>
                                     </div>
@@ -337,8 +262,7 @@ export default function EscrowCheckout({
                                     <p className="text-xs leading-relaxed text-[#065F46]">
                                         Dana ditahan pada escrow internal
                                         FoodFluence. Kampanye diaktifkan hanya
-                                        setelah notifikasi server Midtrans
-                                        tervalidasi signature.
+                                        setelah callback Xendit tervalidasi.
                                     </p>
                                 </div>
 
@@ -366,7 +290,7 @@ export default function EscrowCheckout({
                                         !signed ||
                                         processing ||
                                         paid ||
-                                        !midtransConfigured
+                                        !xenditConfigured
                                     }
                                     onClick={() => void handlePay()}
                                     className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold shadow-sm hover:bg-[#047857] disabled:opacity-60"
@@ -376,7 +300,7 @@ export default function EscrowCheckout({
                                         ? 'Memproses...'
                                         : paid
                                           ? 'Deposit Lunas'
-                                          : 'Bayar Deposit via Midtrans Snap'}
+                                          : 'Bayar Deposit via Xendit'}
                                 </Button>
 
                                 {message && (
@@ -402,7 +326,7 @@ export default function EscrowCheckout({
                                 )}
 
                                 <p className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
-                                    <Lock className="h-3 w-3" /> Server key
+                                    <Lock className="h-3 w-3" /> Secret key
                                     tidak pernah dikirim ke browser.
                                 </p>
                             </CardContent>

@@ -8,17 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('midtrans_transactions', function (Blueprint $table) {
+        Schema::create('payment_transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('merchant_id')->constrained()->cascadeOnDelete();
             $table->foreignId('campaign_id')->nullable()->constrained()->nullOnDelete();
             $table->string('type', 20);
-            $table->string('order_id')->unique();
+            $table->string('external_id')->unique();
+            $table->string('invoice_id')->nullable()->index();
+            $table->text('invoice_url')->nullable();
             $table->decimal('amount', 15, 2);
             $table->string('status', 20)->default('pending');
             $table->string('payment_method')->nullable();
-            $table->string('snap_token')->nullable();
-            $table->text('snap_redirect_url')->nullable();
             $table->string('gateway_ref')->nullable();
             $table->timestamp('paid_at')->nullable();
             $table->json('raw_payload')->nullable();
@@ -31,6 +31,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('midtrans_transactions');
+        Schema::dropIfExists('payment_transactions');
     }
 };

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class MidtransTransaction extends Model
+class PaymentTransaction extends Model
 {
     /** @use HasFactory<Factory<self>> */
     use HasFactory;
@@ -22,12 +22,12 @@ class MidtransTransaction extends Model
         'merchant_id',
         'campaign_id',
         'type',
-        'order_id',
+        'external_id',
+        'invoice_id',
+        'invoice_url',
         'amount',
         'status',
         'payment_method',
-        'snap_token',
-        'snap_redirect_url',
         'gateway_ref',
         'paid_at',
         'raw_payload',

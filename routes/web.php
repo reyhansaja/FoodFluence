@@ -15,8 +15,7 @@ use App\Http\Controllers\Merchant\CampaignController as MerchantCampaignControll
 use App\Http\Controllers\Merchant\DashboardController as MerchantDashboardController;
 use App\Http\Controllers\Merchant\FinanceController as MerchantFinanceController;
 use App\Http\Controllers\Merchant\SettingsController as MerchantSettingsController;
-use App\Http\Controllers\Webhooks\MidtransController as MidtransWebhookController;
-use App\Http\Controllers\Webhooks\MidtransIrisWebhookController;
+use App\Http\Controllers\Webhooks\XenditController as XenditWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -30,13 +29,13 @@ Route::post('/c/{campaign:slug}/claim', [CouponController::class, 'claim'])
 Route::get('/coupon/{token}', [CouponController::class, 'show'])->name('coupon.show');
 Route::get('/coupon/{token}/qr.svg', [CouponController::class, 'qr'])->name('coupon.qr');
 
-// Webhook Midtrans (tanpa auth user; diverifikasi lewat signature/callback key).
-Route::post('/webhooks/midtrans/notification', [MidtransWebhookController::class, 'notification'])
+// Webhook Xendit (tanpa auth user; diverifikasi lewat header x-callback-token).
+Route::post('/webhooks/xendit/invoice', [XenditWebhookController::class, 'invoice'])
     ->middleware('throttle:120,1')
-    ->name('webhooks.midtrans.notification');
-Route::post('/webhooks/midtrans/iris', MidtransIrisWebhookController::class)
+    ->name('webhooks.xendit.invoice');
+Route::post('/webhooks/xendit/payout', [XenditWebhookController::class, 'payout'])
     ->middleware('throttle:120,1')
-    ->name('webhooks.midtrans.iris');
+    ->name('webhooks.xendit.payout');
 
 // Kasir (login memakai kode gerai + PIN, bukan akun user)
 Route::get('/cashier/login', [CashierAuthController::class, 'show'])->name('cashier.login');

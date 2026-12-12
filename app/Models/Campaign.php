@@ -120,10 +120,10 @@ class Campaign extends Model
         return $this->hasMany(CampaignPerformanceDaily::class);
     }
 
-    /** @return HasMany<MidtransTransaction, $this> */
-    public function midtransTransactions(): HasMany
+    /** @return HasMany<PaymentTransaction, $this> */
+    public function paymentTransactions(): HasMany
     {
-        return $this->hasMany(MidtransTransaction::class);
+        return $this->hasMany(PaymentTransaction::class);
     }
 
     /**

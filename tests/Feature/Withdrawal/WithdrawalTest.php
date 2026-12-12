@@ -36,7 +36,7 @@ it('menampilkan ringkasan dompet kreator', function () {
             ->component('creator/withdrawals')
             ->where('wallet.available_balance', 80000)
             ->where('wallet.pending_withdrawal', 0)
-            ->where('irisConfigured', false));
+            ->where('xenditConfigured', false));
 });
 
 it('menolak pencairan di atas saldo tersedia', function () {
@@ -66,27 +66,30 @@ it('menahan saldo saat pengajuan pencairan dibuat', function () {
 });
 
 it('mengembalikan saldo sekali saja saat pencairan gagal', function () {
-    config(['foodfluence.midtrans.iris.callback_token' => 'rahasia-callback']);
+    config(['services.xendit.callback_token' => 'rahasia-callback']);
     $creator = fundedCreator(100000);
 
     $this->actingAs($creator->user)->post('/creator/payouts', withdrawalPayload(['amount' => 60000]));
     $withdrawal = WithdrawalRequest::firstOrFail();
 
-    $headers = ['Authorization' => 'Basic '.base64_encode('rahasia-callback:')];
+    $headers = ['x-callback-token' => 'rahasia-callback'];
 
-    $this->postJson('/webhooks/midtrans/iris', [
-        'reference_no' => $withdrawal->reference_no,
-        'status' => 'failed',
-        'failure_reason' => 'Rekening tidak valid',
+    $this->postJson('/webhooks/xendit/payout', [
+        'event' => 'payout.failed',
+        'data' => [
+            'reference_id' => $withdrawal->reference_no,
+            'status' => 'FAILED',
+            'failure_reason' => 'Rekening tidak valid',
+        ],
     ], $headers)->assertOk();
 
     expect($withdrawal->fresh()->status)->toBe('failed')
         ->and((float) $creator->fresh()->wallet_balance)->toBe(100000.0);
 
     // callback gagal dikirim ulang: tidak boleh menambah saldo dua kali
-    $this->postJson('/webhooks/midtrans/iris', [
-        'reference_no' => $withdrawal->reference_no,
-        'status' => 'failed',
+    $this->postJson('/webhooks/xendit/payout', [
+        'event' => 'payout.failed',
+        'data' => ['reference_id' => $withdrawal->reference_no, 'status' => 'FAILED'],
     ], $headers)->assertOk();
 
     expect((float) $creator->fresh()->wallet_balance)->toBe(100000.0)
@@ -94,32 +97,32 @@ it('mengembalikan saldo sekali saja saat pencairan gagal', function () {
 });
 
 it('menandai pencairan sukses tanpa mengubah saldo lagi', function () {
-    config(['foodfluence.midtrans.iris.callback_token' => 'rahasia-callback']);
+    config(['services.xendit.callback_token' => 'rahasia-callback']);
     $creator = fundedCreator(100000);
 
     $this->actingAs($creator->user)->post('/creator/payouts', withdrawalPayload(['amount' => 60000]));
     $withdrawal = WithdrawalRequest::firstOrFail();
 
-    $this->postJson('/webhooks/midtrans/iris', [
-        'reference_no' => $withdrawal->reference_no,
-        'status' => 'completed',
-    ], ['Authorization' => 'Basic '.base64_encode('rahasia-callback:')])->assertOk();
+    $this->postJson('/webhooks/xendit/payout', [
+        'event' => 'payout.succeeded',
+        'data' => ['reference_id' => $withdrawal->reference_no, 'status' => 'SUCCEEDED'],
+    ], ['x-callback-token' => 'rahasia-callback'])->assertOk();
 
     expect($withdrawal->fresh()->status)->toBe('success')
         ->and((float) $creator->fresh()->wallet_balance)->toBe(40000.0);
 });
 
 it('menolak callback dengan token salah', function () {
-    config(['foodfluence.midtrans.iris.callback_token' => 'rahasia-callback']);
+    config(['services.xendit.callback_token' => 'rahasia-callback']);
     $creator = fundedCreator(100000);
 
     $this->actingAs($creator->user)->post('/creator/payouts', withdrawalPayload());
     $withdrawal = WithdrawalRequest::firstOrFail();
 
-    $this->postJson('/webhooks/midtrans/iris', [
-        'reference_no' => $withdrawal->reference_no,
-        'status' => 'completed',
-    ], ['Authorization' => 'Basic '.base64_encode('token-palsu:')])->assertUnauthorized();
+    $this->postJson('/webhooks/xendit/payout', [
+        'event' => 'payout.succeeded',
+        'data' => ['reference_id' => $withdrawal->reference_no, 'status' => 'SUCCEEDED'],
+    ], ['x-callback-token' => 'token-palsu'])->assertUnauthorized();
 
     expect($withdrawal->fresh()->status)->toBe('pending');
 });

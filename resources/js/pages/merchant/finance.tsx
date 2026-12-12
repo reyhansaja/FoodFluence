@@ -43,8 +43,7 @@ type Props = {
         starts_at?: string | null;
         ends_at?: string | null;
     };
-    midtransClientKey: string | null;
-    midtransConfigured: boolean;
+    xenditConfigured: boolean;
 };
 
 const statusClass = (status: string): string => {
@@ -72,7 +71,7 @@ export default function MerchantFinance({
     refundableCampaigns,
     bankAccounts,
     filters,
-    midtransConfigured,
+    xenditConfigured,
 }: Props) {
     const [filterForm, setFilterForm] = useState({
         status: filters.status ?? '',
@@ -115,20 +114,20 @@ export default function MerchantFinance({
                             Escrow & Keuangan
                         </h1>
                         <p className="mt-1 text-sm text-[#475569]">
-                            Deposit Midtrans, saldo escrow internal, riwayat
-                            transaksi, dan refund via Iris.
+                            Deposit Xendit, saldo escrow internal, riwayat
+                            transaksi, dan refund via Xendit Payout.
                         </p>
                     </div>
                     <Badge
                         className={
-                            midtransConfigured
+                            xenditConfigured
                                 ? 'bg-[#ECFDF5] text-[#059669]'
                                 : 'bg-[#FFFBEB] text-[#D97706]'
                         }
                     >
-                        {midtransConfigured
-                            ? 'Midtrans terkonfigurasi'
-                            : 'Midtrans belum dikonfigurasi'}
+                        {xenditConfigured
+                            ? 'Xendit terkonfigurasi'
+                            : 'Xendit belum dikonfigurasi'}
                     </Badge>
                 </header>
 
@@ -349,7 +348,9 @@ export default function MerchantFinance({
                                                     className="hover:bg-[#F8FAFC]/60"
                                                 >
                                                     <td className="px-6 py-3 font-mono text-xs text-[#0F172A]">
-                                                        {transaction.order_id}
+                                                        {
+                                                            transaction.external_id
+                                                        }
                                                     </td>
                                                     <td className="px-6 py-3 text-xs text-[#475569]">
                                                         {transaction.campaign ??
@@ -655,10 +656,9 @@ export default function MerchantFinance({
                                             Ajukan Refund
                                         </Button>
                                         <p className="text-[11px] text-[#64748B]">
-                                            Refund diproses melalui Midtrans
-                                            Iris ke rekening terverifikasi.
-                                            Status diperbarui oleh callback
-                                            server.
+                                            Refund diproses melalui Xendit Iris
+                                            ke rekening terverifikasi. Status
+                                            diperbarui oleh callback server.
                                         </p>
                                     </form>
                                 )}
@@ -716,7 +716,7 @@ export default function MerchantFinance({
                         <div className="flex items-start gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs text-[#475569]">
                             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#059669]" />
                             Setiap mutasi saldo dicatat pada wallet ledger.
-                            Kampanye hanya aktif setelah webhook Midtrans
+                            Kampanye hanya aktif setelah callback Xendit
                             tervalidasi signature dan nominalnya.
                         </div>
                     </div>

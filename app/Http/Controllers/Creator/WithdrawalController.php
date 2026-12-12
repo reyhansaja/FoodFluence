@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Creator;
 use App\Models\WalletLedger;
 use App\Models\WithdrawalRequest;
-use App\Services\MidtransIrisClient;
 use App\Services\WalletService;
+use App\Services\XenditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +19,7 @@ class WithdrawalController extends Controller
 {
     public function __construct(
         private readonly WalletService $wallet,
-        private readonly MidtransIrisClient $iris,
+        private readonly XenditService $xendit,
     ) {}
 
     public function index(Request $request): Response
@@ -66,7 +66,7 @@ class WithdrawalController extends Controller
                 'min' => (int) config('foodfluence.withdrawal.min_amount'),
                 'max' => (int) config('foodfluence.withdrawal.max_amount'),
             ],
-            'irisConfigured' => $this->iris->isConfigured(),
+            'xenditConfigured' => $this->xendit->isConfigured(),
             'withdrawals' => $requests,
         ]);
     }
@@ -96,18 +96,18 @@ class WithdrawalController extends Controller
             return $withdrawal;
         });
 
-        $result = $this->iris->createPayout($withdrawal);
+        $result = $this->xendit->payoutWithdrawal($withdrawal);
 
         if ($result['status'] === 'processing') {
             $withdrawal->update([
                 'status' => WithdrawalRequest::PROCESSING,
-                'iris_reference_no' => $result['iris_reference_no'] ?? null,
+                'gateway_ref' => $result['reference'] ?? null,
                 'processed_at' => now(),
             ]);
         }
 
         $message = $result['status'] === 'dry_run'
-            ? 'Pengajuan pencairan tercatat. Kredensial Midtrans Iris belum diisi, status tetap pending.'
+            ? 'Pengajuan pencairan tercatat. Kredensial Xendit belum diisi, status tetap pending.'
             : 'Pengajuan pencairan sedang diproses.';
 
         return back()->with('success', $message);

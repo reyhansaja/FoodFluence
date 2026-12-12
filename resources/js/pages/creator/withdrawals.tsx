@@ -36,7 +36,7 @@ interface Props {
         total_earnings: number;
     };
     limits: { min: number; max: number };
-    irisConfigured: boolean;
+    xenditConfigured: boolean;
     withdrawals: Withdrawal[];
 }
 
@@ -53,7 +53,7 @@ const statusStyle: Record<string, string> = {
 export default function CreatorWithdrawals({
     wallet,
     limits,
-    irisConfigured,
+    xenditConfigured,
     withdrawals,
 }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -143,11 +143,11 @@ export default function CreatorWithdrawals({
                             Ajukan pencairan
                         </h2>
 
-                        {!irisConfigured && (
+                        {!xenditConfigured && (
                             <div className="mb-4 flex gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
                                 <AlertCircle className="h-4 w-4 shrink-0" />
-                                Midtrans Iris belum dikonfigurasi. Pengajuan
-                                tetap tersimpan dengan status pending sampai
+                                Xendit belum dikonfigurasi. Pengajuan tetap
+                                tersimpan dengan status pending sampai
                                 kredensial diisi.
                             </div>
                         )}
