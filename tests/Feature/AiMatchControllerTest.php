@@ -1,7 +1,12 @@
 <?php
 
+use App\Models\User;
 use Database\Seeders\CreatorSeeder;
 use Illuminate\Support\Facades\Http;
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create(['role' => 'merchant']));
+});
 
 function aiMatchPayload(): array
 {
@@ -19,7 +24,7 @@ function aiMatchPayload(): array
 }
 
 test('rekomendasi dari webhook n8n dikembalikan apa adanya', function () {
-    config(['services.n8n.ai_match_webhook' => 'https://n8n.test/webhook/ai-match']);
+    config(['services.ai.webhook_production' => 'https://n8n.test/webhook/ai-match']);
     $this->seed(CreatorSeeder::class);
 
     Http::fake([
@@ -40,7 +45,7 @@ test('rekomendasi dari webhook n8n dikembalikan apa adanya', function () {
         ]], 200),
     ]);
 
-    $this->postJson(route('merchant.ai-match'), aiMatchPayload())
+    $this->postJson(route('merchant.ai.recommend'), aiMatchPayload())
         ->assertOk()
         ->assertJsonPath('status', 'success')
         ->assertJsonPath('profit_per_portion', 10000)
@@ -58,34 +63,33 @@ test('rekomendasi dari webhook n8n dikembalikan apa adanya', function () {
 });
 
 test('fallback lokal dipakai saat webhook n8n gagal', function () {
-    config(['services.n8n.ai_match_webhook' => 'https://n8n.test/webhook/ai-match']);
+    config(['services.ai.webhook_production' => 'https://n8n.test/webhook/ai-match']);
     $this->seed(CreatorSeeder::class);
 
     Http::fake(['*' => Http::response('down', 500)]);
 
-    $response = $this->postJson(route('merchant.ai-match'), aiMatchPayload());
-
+    $response = $this->postJson(route('merchant.ai.recommend'), aiMatchPayload());
     $response
         ->assertOk()
         ->assertJsonPath('status', 'success')
         ->assertJsonCount(6, 'recommendations')
-        ->assertJsonPath('recommendations.0.name', '@foodie_jkt')
+        ->assertJsonPath('recommendations.0.name', 'foodie_jkt')
         ->assertJsonPath('recommendations.0.distance_km', 0)
         ->assertJsonPath('ai_recommendations.0', 'Margin aman untuk melakukan promosi');
 
     $distanceBali = collect($response->json('recommendations'))
-        ->firstWhere('name', '@balifoodhunter')['distance_km'];
+        ->firstWhere('name', 'balifoodhunter')['distance_km'];
 
     expect($distanceBali)->toBeGreaterThan(500);
 });
 
 test('fallback lokal tetap dikembalikan saat webhook belum dikonfigurasi', function () {
-    config(['services.n8n.ai_match_webhook' => null]);
+    config(['services.ai.webhook_production' => null, 'services.ai.webhook_test' => null]);
     $this->seed(CreatorSeeder::class);
 
     Http::fake();
 
-    $this->postJson(route('merchant.ai-match'), aiMatchPayload())
+    $this->postJson(route('merchant.ai.recommend'), aiMatchPayload())
         ->assertOk()
         ->assertJsonPath('status', 'success')
         ->assertJsonCount(6, 'recommendations');
@@ -94,7 +98,7 @@ test('fallback lokal tetap dikembalikan saat webhook belum dikonfigurasi', funct
 });
 
 test('input tidak valid ditolak dengan 422', function () {
-    $this->postJson(route('merchant.ai-match'), [
+    $this->postJson(route('merchant.ai.recommend'), [
         'menu_price' => 'bukan-angka',
     ])
         ->assertUnprocessable()

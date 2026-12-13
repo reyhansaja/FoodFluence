@@ -12,7 +12,7 @@ export type UseAppearanceReturn = {
 const listeners = new Set<() => void>();
 let currentAppearance: Appearance = 'system';
 
-const prefersDark = (): boolean => {
+const _prefersDark = (): boolean => {
     if (typeof window === 'undefined') {
         return false;
     }

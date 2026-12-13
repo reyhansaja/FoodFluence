@@ -50,6 +50,9 @@ type AiMatchResponse = {
     ai_recommendations: string[];
 };
 
+const displayName = (name: string) =>
+    name.startsWith('@') ? name : `@${name}`;
+
 const badgeStyles: Record<string, string> = {
     Hemat: 'bg-[#ECFDF5] text-[#059669]',
     Premium: 'bg-[#FFF7ED] text-[#EA580C]',
@@ -499,7 +502,7 @@ export default function AiCalculator() {
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-sm font-medium text-[#0F172A]">
-                                                    {creator.name}
+                                                    {displayName(creator.name)}
                                                     {index === 0 && (
                                                         <span className="ml-2 text-xs font-semibold text-[#059669]">
                                                             Top Match

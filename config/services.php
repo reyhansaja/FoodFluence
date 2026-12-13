@@ -35,8 +35,18 @@ return [
         ],
     ],
 
-    'n8n' => [
-        'ai_match_webhook' => env('WEBHOOK_URL_PRODUCTION'),
+    'ai' => [
+        'webhook_test' => env('WEBHOOK_URL_TEST'),
+        'webhook_production' => env('WEBHOOK_URL_PRODUCTION'),
+    ],
+
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+        'snap_base_url' => env('MIDTRANS_SNAP_BASE_URL', 'https://app.sandbox.midtrans.com'),
+        'iris_api_key' => env('MIDTRANS_IRIS_API_KEY'),
+        'iris_base_url' => env('MIDTRANS_IRIS_BASE_URL', 'https://app.sandbox.midtrans.com/iris/api/v1'),
     ],
 
 ];

@@ -51,7 +51,7 @@ class AiMatchController extends Controller
         $recommendations = [];
         $aiRecommendations = [];
 
-        $webhookUrl = config('services.n8n.ai_match_webhook');
+        $webhookUrl = config('services.ai.webhook_production') ?: config('services.ai.webhook_test');
 
         if ($webhookUrl) {
             try {
