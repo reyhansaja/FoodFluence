@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('creator_id')->constrained()->cascadeOnDelete();
             $table->string('reference_no', 40)->unique();
-            $table->string('iris_reference_no', 80)->nullable();
+            $table->string('gateway_ref', 80)->nullable();
             $table->decimal('amount', 12, 2);
             $table->string('destination_type', 20);
             $table->string('destination_code', 40);

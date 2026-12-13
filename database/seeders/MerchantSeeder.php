@@ -13,7 +13,7 @@ use App\Models\EscrowTransaction;
 use App\Models\Merchant;
 use App\Models\MerchantActivityLog;
 use App\Models\MerchantBankAccount;
-use App\Models\MidtransTransaction;
+use App\Models\PaymentTransaction;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -354,17 +354,19 @@ class MerchantSeeder extends Seeder
 
     private function seedFinance(Merchant $merchant, Campaign $active, Campaign $completed): void
     {
-        if (MidtransTransaction::query()->where('campaign_id', $active->id)->exists()) {
+        if (PaymentTransaction::query()->where('campaign_id', $active->id)->exists()) {
             return;
         }
 
-        $activeDeposit = MidtransTransaction::create([
+        $activeDeposit = PaymentTransaction::create([
             'merchant_id' => $merchant->id,
             'campaign_id' => $active->id,
             'type' => 'deposit',
-            'order_id' => 'FF-'.$active->id.'-SEED001',
+            'external_id' => 'FF-'.$active->id.'-SEED001',
+            'invoice_id' => 'inv-seed-'.$active->id,
+            'invoice_url' => 'https://checkout.xendit.co/web/inv-seed-'.$active->id,
             'amount' => $active->total_budget,
-            'status' => 'success',
+            'status' => 'paid',
             'payment_method' => 'qris',
             'paid_at' => now()->subDays(20),
         ]);
@@ -376,8 +378,8 @@ class MerchantSeeder extends Seeder
             'type' => 'coupon_deposit',
             'amount' => (float) $active->total_budget,
             'status' => 'completed',
-            'payment_gateway_ref' => $activeDeposit->order_id,
-            'metadata' => ['source' => 'midtrans_snap', 'seed' => true],
+            'payment_gateway_ref' => $activeDeposit->external_id,
+            'metadata' => ['source' => 'xendit_invoice', 'seed' => true],
             'created_at' => now()->subDays(20),
             'updated_at' => now()->subDays(20),
         ]);
@@ -389,7 +391,7 @@ class MerchantSeeder extends Seeder
             'type' => 'dp_release',
             'amount' => -(float) $active->base_dp_amount,
             'status' => 'completed',
-            'payment_gateway_ref' => 'IRIS-DP-'.$active->id,
+            'payment_gateway_ref' => 'XND-DP-'.$active->id,
             'created_at' => now()->subDays(18),
             'updated_at' => now()->subDays(18),
         ]);
@@ -401,18 +403,20 @@ class MerchantSeeder extends Seeder
             'type' => 'commission_release',
             'amount' => -((float) $active->commission_per_scan * $active->coupons_redeemed),
             'status' => 'completed',
-            'payment_gateway_ref' => 'IRIS-COMM-'.$active->id,
+            'payment_gateway_ref' => 'XND-COMM-'.$active->id,
             'created_at' => now()->subDays(5),
             'updated_at' => now()->subDays(5),
         ]);
 
-        $completedDeposit = MidtransTransaction::create([
+        $completedDeposit = PaymentTransaction::create([
             'merchant_id' => $merchant->id,
             'campaign_id' => $completed->id,
             'type' => 'deposit',
-            'order_id' => 'FF-'.$completed->id.'-SEED002',
+            'external_id' => 'FF-'.$completed->id.'-SEED002',
+            'invoice_id' => 'inv-seed-'.$completed->id,
+            'invoice_url' => 'https://checkout.xendit.co/web/inv-seed-'.$completed->id,
             'amount' => $completed->total_budget,
-            'status' => 'success',
+            'status' => 'paid',
             'payment_method' => 'bca_va',
             'paid_at' => now()->subDays(40),
         ]);
@@ -424,8 +428,8 @@ class MerchantSeeder extends Seeder
             'type' => 'coupon_deposit',
             'amount' => (float) $completed->total_budget,
             'status' => 'completed',
-            'payment_gateway_ref' => $completedDeposit->order_id,
-            'metadata' => ['source' => 'midtrans_snap', 'seed' => true],
+            'payment_gateway_ref' => $completedDeposit->external_id,
+            'metadata' => ['source' => 'xendit_invoice', 'seed' => true],
             'created_at' => now()->subDays(40),
             'updated_at' => now()->subDays(40),
         ]);

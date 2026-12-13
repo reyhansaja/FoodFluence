@@ -7,9 +7,9 @@ use App\Http\Requests\Merchant\RefundRequest;
 use App\Models\Campaign;
 use App\Models\EscrowTransaction;
 use App\Models\MerchantBankAccount;
-use App\Models\MidtransTransaction;
+use App\Models\PaymentTransaction;
 use App\Services\EscrowService;
-use App\Services\MidtransService;
+use App\Services\XenditService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +25,7 @@ class FinanceController extends Controller
 {
     public function __construct(
         private readonly EscrowService $escrow,
-        private readonly MidtransService $midtrans,
+        private readonly XenditService $xendit,
     ) {}
 
     public function index(Request $request): Response
@@ -39,7 +39,7 @@ class FinanceController extends Controller
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
         ]);
 
-        $transactions = MidtransTransaction::query()
+        $transactions = PaymentTransaction::query()
             ->where('merchant_id', $merchant->id)
             ->with('campaign')
             ->when(! empty($filters['status']), fn (Builder $q) => $q->where('status', strtolower((string) $filters['status'])))
@@ -50,14 +50,15 @@ class FinanceController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $transactions->through(fn (MidtransTransaction $trx): array => [
+        $transactions->through(fn (PaymentTransaction $trx): array => [
             'id' => $trx->id,
-            'order_id' => $trx->order_id,
+            'external_id' => $trx->external_id,
             'type' => strtoupper($trx->type),
             'campaign' => $trx->campaign?->menu_name,
             'amount' => (float) $trx->amount,
             'status' => strtoupper($trx->status),
             'payment_method' => $trx->payment_method,
+            'invoice_url' => $trx->invoice_url,
             'created_at' => $trx->created_at?->toIso8601String(),
         ]);
 
@@ -75,9 +76,9 @@ class FinanceController extends Controller
                 'escrow_balance' => $this->escrow->balance($merchant),
                 'total_used' => (float) ($ledgerTotals->used ?? 0),
                 'total_refund' => (float) ($ledgerTotals->refunded ?? 0),
-                'pending_payment' => (float) MidtransTransaction::query()
+                'pending_payment' => (float) PaymentTransaction::query()
                     ->where('merchant_id', $merchant->id)
-                    ->where('type', MidtransTransaction::TYPE_DEPOSIT)
+                    ->where('type', PaymentTransaction::TYPE_DEPOSIT)
                     ->where('status', 'pending')
                     ->sum('amount'),
             ],
@@ -132,8 +133,7 @@ class FinanceController extends Controller
                 'starts_at' => $filters['starts_at'] ?? null,
                 'ends_at' => $filters['ends_at'] ?? null,
             ],
-            'midtransClientKey' => config('services.midtrans.client_key'),
-            'midtransConfigured' => (string) config('services.midtrans.server_key') !== '',
+            'xenditConfigured' => $this->xendit->isConfigured(),
         ]);
     }
 
@@ -149,6 +149,7 @@ class FinanceController extends Controller
                 'id' => $campaign->id,
                 'menu_name' => $campaign->menu_name,
                 'status' => $campaign->display_status,
+                'is_funded' => $campaign->status === 'escrow_funded',
                 'creator' => $campaign->creator === null ? null : [
                     'name' => $campaign->creator->user->name ?? $campaign->creator->username_social,
                     'username' => $campaign->creator->username_social,
@@ -167,9 +168,7 @@ class FinanceController extends Controller
             'merchant' => [
                 'brand_name' => $merchant->brand_name,
             ],
-            'midtransClientKey' => config('services.midtrans.client_key'),
-            'midtransConfigured' => (string) config('services.midtrans.server_key') !== '',
-            'snapScriptUrl' => rtrim((string) config('services.midtrans.snap_base_url'), '/').'/snap/snap.js',
+            'xenditConfigured' => $this->xendit->isConfigured(),
         ]);
     }
 
@@ -186,14 +185,14 @@ class FinanceController extends Controller
             return response()->json(['message' => 'Kampanye tidak berada pada tahap pembayaran deposit.'], 422);
         }
 
-        $existing = MidtransTransaction::query()
+        $existing = PaymentTransaction::query()
             ->where('campaign_id', $campaign->id)
-            ->where('type', MidtransTransaction::TYPE_DEPOSIT)
-            ->whereIn('status', ['pending', 'success'])
+            ->where('type', PaymentTransaction::TYPE_DEPOSIT)
+            ->whereIn('status', ['pending', 'paid'])
             ->latest()
             ->first();
 
-        if ($existing !== null && $existing->status === 'success') {
+        if ($existing !== null && $existing->status === 'paid') {
             return response()->json(['message' => 'Deposit kampanye sudah dibayar.'], 422);
         }
 
@@ -203,40 +202,47 @@ class FinanceController extends Controller
             return response()->json(['message' => 'Total anggaran kampanye tidak valid.'], 422);
         }
 
-        $transaction = $existing ?? MidtransTransaction::create([
+        $transaction = $existing ?? PaymentTransaction::create([
             'merchant_id' => $merchant->id,
             'campaign_id' => $campaign->id,
-            'type' => MidtransTransaction::TYPE_DEPOSIT,
-            'order_id' => 'FF-'.$campaign->id.'-'.strtoupper(Str::random(10)),
+            'type' => PaymentTransaction::TYPE_DEPOSIT,
+            'external_id' => 'FF-'.$campaign->id.'-'.strtoupper(Str::random(10)),
             'amount' => $amount,
             'status' => 'pending',
         ]);
 
+        // Invoice lama masih berlaku: pakai ulang supaya tidak membuat tagihan ganda.
+        if ($existing !== null && filled($existing->invoice_url)) {
+            return response()->json([
+                'external_id' => $transaction->external_id,
+                'invoice_url' => $existing->invoice_url,
+            ]);
+        }
+
         try {
-            $snap = $this->midtrans->createSnapTransaction($transaction);
+            $invoice = $this->xendit->createInvoice($transaction);
         } catch (Throwable $exception) {
             $transaction->update(['status' => 'failed']);
-            Log::error('Midtrans Snap checkout gagal', [
-                'order_id' => $transaction->order_id,
+            Log::error('Xendit invoice gagal dibuat', [
+                'external_id' => $transaction->external_id,
                 'message' => $exception->getMessage(),
             ]);
 
             return response()->json([
                 'message' => $exception instanceof RuntimeException
                     ? $exception->getMessage()
-                    : 'Gagal membuat transaksi Midtrans Snap.',
+                    : 'Gagal membuat invoice Xendit.',
             ], 422);
         }
 
         $transaction->update([
-            'snap_token' => $snap['token'],
-            'snap_redirect_url' => $snap['redirect_url'],
+            'invoice_id' => $invoice['invoice_id'],
+            'invoice_url' => $invoice['invoice_url'],
         ]);
 
         return response()->json([
-            'order_id' => $transaction->order_id,
-            'snap_token' => $snap['token'],
-            'redirect_url' => $snap['redirect_url'],
+            'external_id' => $transaction->external_id,
+            'invoice_url' => $invoice['invoice_url'],
         ]);
     }
 
@@ -245,15 +251,15 @@ class FinanceController extends Controller
         $merchant = $this->merchant($request);
         abort_unless($campaign->merchant_id === $merchant->id, 404);
 
-        $transaction = MidtransTransaction::query()
+        $transaction = PaymentTransaction::query()
             ->where('campaign_id', $campaign->id)
-            ->where('type', MidtransTransaction::TYPE_DEPOSIT)
+            ->where('type', PaymentTransaction::TYPE_DEPOSIT)
             ->latest()
             ->first();
 
         return response()->json([
             'status' => $transaction === null ? 'none' : $transaction->status,
-            'order_id' => $transaction === null ? null : $transaction->order_id,
+            'external_id' => $transaction === null ? null : $transaction->external_id,
             'campaign_status' => $campaign->refresh()->display_status,
         ]);
     }
@@ -298,25 +304,32 @@ class FinanceController extends Controller
 
         $message = 'Permintaan refund dicatat. ';
 
-        if ((string) config('services.midtrans.iris_api_key') !== '') {
+        if ($this->xendit->isConfigured()) {
             try {
-                $response = $this->midtrans->disburse($refund, $bankAccount);
-                /** @var array<string, mixed> $payout */
-                $payout = $response['payouts'][0] ?? [];
+                $payout = $this->xendit->createPayout(
+                    $refund->external_id,
+                    $this->xendit->channelCode('bank', (string) $bankAccount->bank_code),
+                    (string) $bankAccount->account_holder_name,
+                    (string) $bankAccount->account_number,
+                    $amount,
+                    'Refund escrow kampanye '.$campaign->menu_name,
+                );
+
                 $refund->update([
-                    'gateway_ref' => isset($payout['reference_no']) ? (string) $payout['reference_no'] : $refund->order_id,
-                    'raw_payload' => $response,
+                    'gateway_ref' => $payout['id'] !== '' ? $payout['id'] : $refund->external_id,
+                    'raw_payload' => $payout,
                 ]);
-                $message .= 'Disbursement Iris sedang diproses.';
+
+                $message .= 'Payout Xendit sedang diproses.';
             } catch (Throwable $exception) {
-                Log::error('Midtrans Iris disbursement gagal', [
+                Log::error('Xendit payout refund gagal', [
                     'refund_id' => $refund->id,
                     'message' => $exception->getMessage(),
                 ]);
-                $message .= 'Disbursement menunggu konfigurasi/koneksi Midtrans Iris.';
+                $message .= 'Payout menunggu konfigurasi/koneksi Xendit.';
             }
         } else {
-            $message .= 'Midtrans Iris belum dikonfigurasi, refund berstatus menunggu.';
+            $message .= 'Xendit belum dikonfigurasi, refund berstatus menunggu.';
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);

@@ -80,7 +80,7 @@ DB_CONNECTION=mysql DB_DATABASE=foodfluence_test php artisan test
     - `Coupon.php` : Kupon promosi dinamis sekali pakai, token alfanumerik, dan batas waktu aktif.
     - `CouponRedemption.php` : Catatan transaksi pemindaian kupon di kasir toko (nomor struk, total belanja).
     - `EscrowTransaction.php` : Buku besar (wallet ledger) mutasi dana escrow, pencairan DP, komisi, dan refund.
-    - `MidtransTransaction.php` : Transaksi Midtrans Snap (deposit) dan Iris (refund) beserta status & payload.
+    - `PaymentTransaction.php` : Transaksi Xendit Invoice (deposit) dan Payout (refund) beserta status & payload.
     - `Cashier.php` : Kredensial terminal kasir fisik (Kode Gerai & PIN 6-digit).
     - `User.php` : Model akun pengguna utama terintegrasi Laravel Fortify (Multi-role).
 
@@ -88,9 +88,9 @@ DB_CONNECTION=mysql DB_DATABASE=foodfluence_test php artisan test
     - `CampaignService.php` : Kalkulasi `Total Escrow = DP + (Q × K) + F`, BEP, proyeksi profit, ROI; create/update/cancel kampanye.
     - `EscrowService.php` : Saldo escrow, pencatatan ledger, apply deposit idempotent, pembuatan & update status refund.
     - `DashboardService.php` : Agregasi statistik, series penjualan, performa kampanye, dan aktivitas terbaru.
-    - `MidtransService.php` : Snap create transaction, verifikasi `signature_key` SHA512, disbursement Iris.
+    - `XenditService.php` : Create Invoice, verifikasi header `x-callback-token`, Payout API (`/v2/payouts`).
 
-- **`app/Http/Controllers/Merchant/`**: Controller per fitur PRD (Dashboard, Campaign, Application, Finance, Settings) + `app/Http/Controllers/Webhooks/MidtransController.php` untuk notifikasi Snap & callback Iris.
+- **`app/Http/Controllers/Merchant/`**: Controller per fitur PRD (Dashboard, Campaign, Application, Finance, Settings) + `app/Http/Controllers/Webhooks/XenditController.php` untuk callback invoice & payout.
 - **`app/Http/Requests/Merchant/`**: Validasi `CampaignRequest`, `ProfileRequest`, `AddressRequest`, `BankAccountRequest`, `RefundRequest`.
 - **`app/Http/Middleware/EnsureMerchant.php`**: Middleware alias `merchant` — menolak user tanpa profil merchant (403).
 
@@ -113,7 +113,7 @@ DB_CONNECTION=mysql DB_DATABASE=foodfluence_test php artisan test
     - `2026_12_04_000004_create_campaign_performance_daily_table.php` : Agregasi performa harian.
     - `2026_12_04_000005_create_merchant_activity_logs_table.php` : Audit log aktivitas merchant.
     - `2026_12_04_000006_create_merchant_bank_accounts_table.php` : Rekening bank merchant.
-    - `2026_12_04_000007_create_midtrans_transactions_table.php` : Transaksi Snap/Iris (order_id unik).
+    - `2026_12_04_000012_create_payment_transactions_table.php` : Transaksi Xendit (external_id unik, invoice_id, invoice_url).
 
 ---
 
@@ -126,12 +126,12 @@ Setiap halaman di bawah ini terhubung ke rute Inertia pada [routes/web.php](file
 - **`dashboard.tsx`** (`/merchant/dashboard`): 8 KPI (penjualan, kampanye, kupon redeemed, pengeluaran, profit, ROI, saldo escrow, pending payment), filter tanggal/kampanye/status, grafik sales harian, coupon analytics, tabel performa+ROI, dan feed aktivitas.
 - **`campaigns.tsx`** (`/merchant/campaigns`): Daftar kampanye dengan tab status, pencarian, progres kupon, salin tautan kupon, aksi detail/edit/bayar/batalkan.
 - **`campaigns/create.tsx`** & **`campaigns/edit.tsx`**: Form 5 tahap (informasi, harga & diskon, anggaran, jadwal, review) memakai komponen `components/merchant/campaign-form.tsx`; kalkulasi escrow/BEP/ROI live.
-- **`campaigns/show.tsx`** (`/merchant/campaigns/{id}`): Rincian finansial, pengajuan influencer, performa harian, dokumen MOU, transaksi Midtrans, dan wallet ledger.
+- **`campaigns/show.tsx`** (`/merchant/campaigns/{id}`): Rincian finansial, pengajuan influencer, performa harian, dokumen MOU, transaksi pembayaran, dan wallet ledger.
 - **`bids.tsx`** (`/merchant/applications`): Daftar pengajuan influencer + approve/reject dan filter status/kampanye.
 - **`applications/show.tsx`** (`/merchant/applications/{id}`): Detail profil & penawaran influencer, riwayat pengajuan, aksi keputusan.
 - **`finance.tsx`** (`/merchant/finance`): Ringkasan deposit/escrow/used/refund/pending, filter riwayat transaksi, wallet ledger, form pengajuan refund, dan daftar rekening.
 - **`settings.tsx`** (`/merchant/settings`): Profil bisnis, alamat (provinsi/kota/kecamatan/kodepos/koordinat), CRUD rekening bank dengan konfirmasi password, serta Kode Gerai + PIN kasir.
-- **`escrow-checkout.tsx`** (`/merchant/campaigns/{id}/checkout`): MOU digital + checkout deposit Midtrans Snap (`snap.js`) dan polling status pembayaran.
+- **`escrow-checkout.tsx`** (`/merchant/campaigns/{id}/checkout`): MOU digital + checkout deposit Xendit (redirect ke `invoice_url`).
 - **`ai-calculator.tsx`** (`/merchant/ai-calculator`): Simulasi kelayakan margin F&B (HPP, diskon, BEP kupon, pencocokan kreator).
 
 #### B. Content Creator (`pages/creator/`)

@@ -8,7 +8,7 @@ use App\Models\CouponRedemption;
 use App\Models\EscrowTransaction;
 use App\Models\Merchant;
 use App\Models\MerchantActivityLog;
-use App\Models\MidtransTransaction;
+use App\Models\PaymentTransaction;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -77,9 +77,9 @@ class DashboardService
                 'total_profit' => round($profit, 2),
                 'roi_percent' => $roi,
                 'escrow_balance' => $this->escrow->balance($merchant),
-                'pending_payment' => round((float) MidtransTransaction::query()
+                'pending_payment' => round((float) PaymentTransaction::query()
                     ->where('merchant_id', $merchant->id)
-                    ->where('type', MidtransTransaction::TYPE_DEPOSIT)
+                    ->where('type', PaymentTransaction::TYPE_DEPOSIT)
                     ->where('status', 'pending')
                     ->sum('amount'), 2),
             ],

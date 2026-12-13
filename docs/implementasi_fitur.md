@@ -5,14 +5,14 @@ Status: diimplementasikan bertahap di atas project Laravel 13 + Inertia v3 + Rea
 
 ## 1. Ringkasan per fitur
 
-| FR    | Fitur                           | Endpoint utama                                                                                                                                                     | Status                                       |
-| :---- | :------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
-| FR-06 | Creator Marketplace & pengajuan | `GET /creator/marketplace`, `POST /creator/marketplace/{campaign}/apply`, `GET /creator/applications`, `POST /creator/applications/{bid}/withdraw`                 | Selesai                                      |
-| FR-06 | Persetujuan UMKM                | `GET /merchant/campaigns/bids`, `POST /merchant/applications/{bid}/accept`, `.../reject`                                                                           | Selesai                                      |
-| FR-07 | Dashboard & Analytics           | `GET /creator/dashboard`, `GET/POST /creator/analytics`, `GET /merchant/analytics`, `POST /merchant/analytics/{report}/verify`                                     | Selesai                                      |
-| FR-08 | Coupon System                   | `GET /coupons`, `GET /c/{slug}`, `POST /c/{slug}/claim`, `GET /coupon/{token}`, `GET /coupon/{token}/qr.svg`                                                       | Selesai                                      |
-| FR-09 | Cashier Module                  | `GET /cashier/login`, `POST /cashier/login`, `GET /cashier/scanner`, `POST /cashier/coupons/validate`, `.../validate-manual`, `.../redeem`, `GET /cashier/history` | Selesai                                      |
-| FR-10 | Withdrawal System               | `GET /creator/withdrawals`, `POST /creator/payouts`, `POST /webhooks/midtrans/iris`                                                                                | Selesai (mode dry-run tanpa kredensial Iris) |
+| FR    | Fitur                           | Endpoint utama                                                                                                                                                     | Status                                         |
+| :---- | :------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| FR-06 | Creator Marketplace & pengajuan | `GET /creator/marketplace`, `POST /creator/marketplace/{campaign}/apply`, `GET /creator/applications`, `POST /creator/applications/{bid}/withdraw`                 | Selesai                                        |
+| FR-06 | Persetujuan UMKM                | `GET /merchant/campaigns/bids`, `POST /merchant/applications/{bid}/accept`, `.../reject`                                                                           | Selesai                                        |
+| FR-07 | Dashboard & Analytics           | `GET /creator/dashboard`, `GET/POST /creator/analytics`, `GET /merchant/analytics`, `POST /merchant/analytics/{report}/verify`                                     | Selesai                                        |
+| FR-08 | Coupon System                   | `GET /coupons`, `GET /c/{slug}`, `POST /c/{slug}/claim`, `GET /coupon/{token}`, `GET /coupon/{token}/qr.svg`                                                       | Selesai                                        |
+| FR-09 | Cashier Module                  | `GET /cashier/login`, `POST /cashier/login`, `GET /cashier/scanner`, `POST /cashier/coupons/validate`, `.../validate-manual`, `.../redeem`, `GET /cashier/history` | Selesai                                        |
+| FR-10 | Withdrawal System               | `GET /creator/withdrawals`, `POST /creator/payouts`, `POST /webhooks/xendit/payout`                                                                                | Selesai (mode dry-run tanpa kredensial Xendit) |
 
 ## 2. Keputusan desain dan penyimpangan yang disengaja
 
@@ -30,8 +30,8 @@ Status: diimplementasikan bertahap di atas project Laravel 13 + Inertia v3 + Rea
    karena tabel `cashiers` memang tidak punya `user_id`. PIN disimpan sebagai hash (cast `hashed`).
 6. **Saldo kreator**: `wallet_ledgers` adalah sumber kebenaran; `creators.wallet_balance` hanya
    materialisasi yang diperbarui dalam transaksi yang sama.
-7. **Midtrans Iris**: klien dibuat sesuai kontrak `POST /payouts` + header `Idempotency-Key`.
-   Bila `MIDTRANS_IRIS_API_KEY` kosong, pengajuan tetap dicatat sebagai `pending` — sistem tidak
+7. **Xendit Payout**: klien memakai `POST /v2/payouts` + header `idempotency-key` (channel_code bank/e-wallet).
+   Bila `XENDIT_SECRET_KEY` kosong, pengajuan tetap dicatat sebagai `pending` — sistem tidak
    pernah menandai pencairan sukses tanpa callback.
 8. **Grafik** pada dashboard/analytics memakai SVG/CSS sederhana (tanpa menambah library chart).
 
@@ -57,9 +57,9 @@ Semua perubahan bersifat aditif (tidak ada drop tabel/kolom berisi data lama).
 - Redemption: `DB::transaction` + `lockForUpdate()` pada kupon & kampanye, unique struk per kampanye,
   status kupon harus `claimed` (mencegah double redemption), audit attempt.
 - Withdrawal: kunci saldo + validasi saldo di dalam transaksi, `reference_no` unik,
-  callback diverifikasi lewat token Basic auth, idempotent (status final tidak diproses ulang),
+  callback diverifikasi lewat header `x-callback-token`, idempotent (status final tidak diproses ulang),
   reversal memakai entri ledger pembalik (bukan hapus histori).
-- Kredensial Midtrans hanya dibaca dari `config('foodfluence.*')` (env backend).
+- Kredensial Xendit hanya dibaca dari `config('services.xendit.*')` (env backend).
 
 ## 5. Konfigurasi `.env`
 
@@ -67,10 +67,10 @@ Semua perubahan bersifat aditif (tidak ada drop tabel/kolom berisi data lama).
 COUPON_QR_TTL_MINUTES=120
 WITHDRAWAL_MIN_AMOUNT=50000
 WITHDRAWAL_MAX_AMOUNT=5000000
-MIDTRANS_IRIS_API_KEY=
-MIDTRANS_IRIS_MERCHANT_KEY=
-MIDTRANS_IRIS_BASE_URL=https://app.sandbox.midtrans.com/iris/api/v1
-MIDTRANS_IRIS_CALLBACK_TOKEN=
+XENDIT_SECRET_KEY=
+XENDIT_CALLBACK_TOKEN=
+XENDIT_BASE_URL=https://api.xendit.co
+XENDIT_INVOICE_DURATION=86400
 ```
 
 ## 6. Menjalankan

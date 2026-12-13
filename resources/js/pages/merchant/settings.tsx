@@ -689,7 +689,7 @@ export default function MerchantSettings({
                                                     event.target.value,
                                                 )
                                             }
-                                            placeholder="Kode bank Midtrans (bca, mandiri...)"
+                                            placeholder="Kode bank (bca, mandiri, bni...)"
                                             className="h-10"
                                         />
                                         <Input

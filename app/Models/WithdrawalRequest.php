@@ -23,7 +23,7 @@ class WithdrawalRequest extends Model
     protected $fillable = [
         'creator_id',
         'reference_no',
-        'iris_reference_no',
+        'gateway_ref',
         'amount',
         'destination_type',
         'destination_code',
