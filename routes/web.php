@@ -146,3 +146,12 @@ Route::middleware(['auth'])->get('/dashboard', function (Request $request) {
 })->name('dashboard');
 
 require __DIR__.'/settings.php';
+
+use App\Http\Controllers\Api\RegionController;
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/api/regions/provinces', [RegionController::class, 'provinces'])->name('api.regions.provinces');
+    Route::get('/api/regions/regencies/{provinceId}', [RegionController::class, 'regencies'])->name('api.regions.regencies');
+    Route::get('/api/regions/districts/{regencyId}', [RegionController::class, 'districts'])->name('api.regions.districts');
+    Route::get('/api/regions/villages/{districtId}', [RegionController::class, 'villages'])->name('api.regions.villages');
+});

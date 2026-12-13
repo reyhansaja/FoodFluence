@@ -42,6 +42,8 @@ class MerchantSeeder extends Seeder
                     'name' => $data['name'],
                     'password' => Hash::make('password123'),
                     'role' => 'merchant',
+                    'approval_status' => 'approved',
+                    'approved_at' => now(),
                     'email_verified_at' => now(),
                 ],
             );

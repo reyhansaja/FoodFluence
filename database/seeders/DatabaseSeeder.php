@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Test User',
                 'password' => 'password123',
                 'role' => 'merchant',
+                'approval_status' => 'approved',
+                'approved_at' => now(),
                 'email_verified_at' => now(),
             ],
         );

@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\Creator;
 use App\Models\Merchant;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -18,7 +19,7 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user beserta profil sesuai peran.
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $input
      */
     public function create(array $input): User
     {
@@ -33,9 +34,40 @@ class CreateNewUser implements CreatesNewUsers
             'base_dp_rate' => 'nullable|numeric|min:0',
             'portfolio_url' => 'nullable|url|max:255',
             'city' => 'required_if:role,creator|string|max:255',
+            'province' => 'nullable|string|max:255',
+            'district' => 'nullable|string|max:255',
+            'village' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
+            'postal_code' => 'nullable|string|max:10',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'photos' => 'nullable|array|max:3',
+            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:2048',
         ])->validate();
 
-        return DB::transaction(function () use ($validated) {
+        $photos = is_array($input['photos'] ?? null) ? $input['photos'] : [];
+
+        $photoPaths = [];
+
+        foreach ($photos as $photo) {
+            if ($photo instanceof UploadedFile) {
+                $photoPaths[] = $photo->store('profiles/photos', 'public');
+            }
+        }
+
+        $sharedProfile = [
+            'province' => $validated['province'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'district' => $validated['district'] ?? null,
+            'village' => $validated['village'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'postal_code' => $validated['postal_code'] ?? null,
+            'latitude' => $validated['latitude'] ?? null,
+            'longitude' => $validated['longitude'] ?? null,
+            'photos' => $photoPaths !== [] ? $photoPaths : null,
+        ];
+
+        return DB::transaction(function () use ($validated, $sharedProfile) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -50,6 +82,7 @@ class CreateNewUser implements CreatesNewUsers
                     'brand_name' => $validated['brand_name'],
                     'category' => $validated['category'],
                     'area' => $validated['area'],
+                    ...$sharedProfile,
                 ]);
             } else {
                 Creator::create([
@@ -57,7 +90,7 @@ class CreateNewUser implements CreatesNewUsers
                     'username_social' => ltrim($validated['username_social'], '@'),
                     'base_dp_rate' => $validated['base_dp_rate'] ?? 0,
                     'portofolio_url' => $validated['portfolio_url'] ?? null,
-                    'city' => $validated['city'],
+                    ...$sharedProfile,
                 ]);
             }
 

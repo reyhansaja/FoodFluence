@@ -33,7 +33,19 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'approval_status' => 'approved',
         ];
+    }
+
+    /**
+     * Indicate that the account is still awaiting admin approval.
+     */
+    public function pending(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'approval_status' => 'pending',
+            'approved_at' => null,
+        ]);
     }
 
     /**

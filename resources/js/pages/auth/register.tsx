@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import { store } from '@/routes/register';
 import { login } from '@/routes';
+import PhotoUpload from '@/components/photo-upload';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -374,6 +375,12 @@ export default function Register(_props: Props) {
                                                     </p>
                                                 )}
                                             </div>
+                                            <PhotoUpload
+                                                label="Foto Cafe / Restoran"
+                                                hint="Unggah maksimal 3 foto tempat usaha (JPEG/PNG/WebP, maks 2MB per foto)."
+                                                max={3}
+                                                error={errors.photos}
+                                            />
                                         </div>
                                     )}
 
@@ -470,6 +477,12 @@ export default function Register(_props: Props) {
                                                     </p>
                                                 )}
                                             </div>
+                                            <PhotoUpload
+                                                label="Foto Akun Sosial Media"
+                                                hint="Unggah maksimal 3 tangkapan layar / foto akun sosial media Anda (JPEG/PNG/WebP, maks 2MB per foto)."
+                                                max={3}
+                                                error={errors.photos}
+                                            />
                                         </div>
                                     )}
 

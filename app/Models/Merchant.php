@@ -23,9 +23,11 @@ class Merchant extends Model
         'area',
         'description',
         'logo_path',
+        'photos',
         'province',
         'city',
         'district',
+        'village',
         'address',
         'postal_code',
         'latitude',
@@ -33,6 +35,7 @@ class Merchant extends Model
     ];
 
     protected $casts = [
+        'photos' => 'array',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
         'created_at' => 'datetime',

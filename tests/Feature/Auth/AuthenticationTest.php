@@ -34,6 +34,46 @@ test('creator is redirected to the creator dashboard after login', function () {
     $response->assertRedirect(route('creator.dashboard', absolute: false));
 });
 
+test('merchant awaiting approval cannot log in and is told the account is under review', function () {
+    $user = User::factory()->pending()->create(['role' => 'merchant']);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors([
+        'email' => 'Akun Anda sedang ditinjau oleh admin. Mohon tunggu persetujuan sebelum masuk.',
+    ]);
+});
+
+test('creator awaiting approval cannot log in and is told the account is under review', function () {
+    $user = User::factory()->pending()->create(['role' => 'creator']);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('email');
+});
+
+test('rejected account cannot log in', function () {
+    $user = User::factory()->create(['role' => 'merchant', 'approval_status' => 'rejected']);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors([
+        'email' => 'Pendaftaran akun Anda ditolak oleh admin.',
+    ]);
+});
+
 test('users with two factor enabled are redirected to two factor challenge', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
