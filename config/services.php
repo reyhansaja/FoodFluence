@@ -35,4 +35,18 @@ return [
         ],
     ],
 
+    'ai' => [
+        'webhook_test' => env('WEBHOOK_URL_TEST'),
+        'webhook_production' => env('WEBHOOK_URL_PRODUCTION'),
+    ],
+
+    'xendit' => [
+        // Secret key sandbox diawali "xnd_development_", production "xnd_production_".
+        'secret_key' => env('XENDIT_SECRET_KEY'),
+        // Callback verification token dari Dashboard > Settings > Developers > Webhooks.
+        'callback_token' => env('XENDIT_CALLBACK_TOKEN'),
+        'base_url' => env('XENDIT_BASE_URL', 'https://api.xendit.co'),
+        'invoice_duration_seconds' => (int) env('XENDIT_INVOICE_DURATION', 86400),
+    ],
+
 ];
