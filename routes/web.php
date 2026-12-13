@@ -136,8 +136,12 @@ Route::middleware(['auth', 'role:creator'])->group(function () {
     Route::post('/creator/applications/{bid}/withdraw', [CreatorApplicationController::class, 'withdraw'])->name('creator.applications.withdraw');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
+Route::middleware(['auth'])->get('/dashboard', function (Request $request) {
+    return redirect()->route(match ($request->user()->role) {
+        'creator' => 'creator.dashboard',
+        'merchant' => 'merchant.dashboard',
+        default => 'home',
+    });
+})->name('dashboard');
 
 require __DIR__.'/settings.php';

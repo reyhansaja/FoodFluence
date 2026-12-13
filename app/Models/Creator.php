@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,14 @@ class Creator extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Username selalu disimpan tanpa '@' agar tampilan '@username' konsisten.
+     */
+    protected function usernameSocial(): Attribute
+    {
+        return Attribute::set(fn (string $value) => ltrim(trim($value), '@'));
     }
 
     /** @return HasMany<Campaign, $this> */
