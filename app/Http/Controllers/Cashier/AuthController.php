@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Cashier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,7 +30,7 @@ class AuthController extends Controller
 
         $cashier = Cashier::where('outlet_code', $validated['outlet_code'])->first();
 
-        if (! $cashier || ! Hash::check($validated['pin'], $cashier->pin_code)) {
+        if (! $cashier || ! hash_equals((string) $cashier->pin_code, (string) $validated['pin'])) {
             throw ValidationException::withMessages([
                 'pin' => 'Kode gerai atau PIN salah.',
             ]);

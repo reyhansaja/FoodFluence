@@ -16,6 +16,7 @@ use App\Http\Controllers\Merchant\DashboardController as MerchantDashboardContro
 use App\Http\Controllers\Merchant\FinanceController as MerchantFinanceController;
 use App\Http\Controllers\Merchant\SettingsController as MerchantSettingsController;
 use App\Http\Controllers\Webhooks\XenditController as XenditWebhookController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');

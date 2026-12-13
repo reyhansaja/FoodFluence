@@ -21,7 +21,9 @@ class Cashier extends Model
     ];
 
     protected $casts = [
-        'pin_code' => 'hashed',
+        // ponytail: PIN disimpan plaintext (permintaan sementara agar merchant bisa
+        // membacakan PIN ke kasir baru). Naikkan ke `hashed` + endpoint reset PIN
+        // begitu alur onboarding kasir sudah punya jalur reset.
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

@@ -10,18 +10,24 @@ use App\Models\User;
  */
 function makeUserWithProfile(string $role, string $email): User
 {
-    return User::create([
+    $user = User::create([
         'name' => ucfirst($role).' '.$email,
         'email' => $email,
         'password' => 'password123',
         'role' => $role,
-        'email_verified_at' => now(),
     ]);
+
+    // `email_verified_at` tidak masuk daftar fillable, jadi tidak bisa diisi lewat create().
+    $user->markEmailAsVerified();
+
+    return $user;
 }
 
 function makeMerchant(string $brand = 'Kopi Test', string $area = 'Jakarta'): Merchant
 {
-    $user = makeUserWithProfile('merchant', str()->slug($brand).'-'.str()->random(6).'@example.com');
+    // Fortify menonaktifkan username berhuruf besar (canonicalize) saat login,
+    // jadi email uji harus huruf kecil.
+    $user = makeUserWithProfile('merchant', str()->lower(str()->slug($brand).'-'.str()->random(6)).'@example.com');
 
     return Merchant::create([
         'user_id' => $user->id,
@@ -33,7 +39,7 @@ function makeMerchant(string $brand = 'Kopi Test', string $area = 'Jakarta'): Me
 
 function makeCreator(string $username = 'kreator_test'): Creator
 {
-    $user = makeUserWithProfile('creator', $username.'-'.str()->random(6).'@example.com');
+    $user = makeUserWithProfile('creator', str()->lower($username.'-'.str()->random(6)).'@example.com');
 
     return Creator::create([
         'user_id' => $user->id,
