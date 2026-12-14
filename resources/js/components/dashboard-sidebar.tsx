@@ -10,7 +10,7 @@ export interface DashboardNavItem {
 }
 
 export interface DashboardSidebarProps {
-    role: 'merchant' | 'creator';
+    role: 'merchant' | 'creator' | 'admin';
     roleBadge?: string;
     accountName?: string;
     accountSubtitle?: string;
@@ -43,14 +43,20 @@ export function DashboardSidebar({
     }, [mobileOpen]);
 
     const isMerchant = role === 'merchant';
-    const brandColor = isMerchant ? 'text-[#059669]' : 'text-[#EA580C]';
-    const badgeStyle = isMerchant
+    const isAdmin = role === 'admin';
+    const isGreenRole = isMerchant || isAdmin;
+    const brandColor = isGreenRole ? 'text-[#059669]' : 'text-[#EA580C]';
+    const badgeStyle = isGreenRole
         ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]/20'
         : 'bg-[#FFF7ED] text-[#EA580C] border-[#EA580C]/20';
-    const activeItemStyle = isMerchant
+    const activeItemStyle = isGreenRole
         ? 'bg-[#ECFDF5] text-[#059669] font-bold shadow-xs'
         : 'bg-[#FFF7ED] text-[#EA580C] font-bold shadow-xs';
-    const homeUrl = isMerchant ? '/merchant/dashboard' : '/creator/dashboard';
+    const homeUrl = isAdmin
+        ? '/admin'
+        : isMerchant
+            ? '/merchant/dashboard'
+            : '/creator/dashboard';
     const { auth } = usePage().props;
     const displayName = auth?.user?.name ?? accountName;
 

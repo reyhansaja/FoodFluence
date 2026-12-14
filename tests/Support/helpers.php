@@ -15,6 +15,8 @@ function makeUserWithProfile(string $role, string $email): User
         'email' => $email,
         'password' => 'password123',
         'role' => $role,
+        'approval_status' => 'approved',
+        'approved_at' => now(),
     ]);
 
     // `email_verified_at` tidak masuk daftar fillable, jadi tidak bisa diisi lewat create().

@@ -21,6 +21,7 @@ class LoginResponse implements LoginResponseContract
     private function homeFor(?string $role): string
     {
         return match ($role) {
+            'admin' => route('admin.dashboard'),
             'creator' => route('creator.dashboard'),
             'merchant' => route('merchant.dashboard'),
             default => route('dashboard'),
