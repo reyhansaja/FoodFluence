@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Api\AiMatchController;
 use App\Http\Controllers\Cashier\AuthController as CashierAuthController;
 use App\Http\Controllers\Cashier\RedemptionController as CashierRedemptionController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Creator\CampaignController as CreatorCampaignController
 use App\Http\Controllers\Creator\DashboardController as CreatorDashboardController;
 use App\Http\Controllers\Creator\MarketplaceController;
 use App\Http\Controllers\Creator\WithdrawalController;
+use App\Http\Controllers\Merchant\AiCalculatorController;
 use App\Http\Controllers\Merchant\AnalyticsController as MerchantAnalyticsController;
 use App\Http\Controllers\Merchant\ApplicationController as MerchantApplicationController;
 use App\Http\Controllers\Merchant\CampaignController as MerchantCampaignController;
@@ -66,7 +68,7 @@ Route::middleware(['auth', 'role:merchant'])->group(function () {
         ->name('merchant.dashboard.statistics');
 
     // Kalkulator AI (heuristik lokal + endpoint rekomendasi)
-    Route::inertia('/merchant/ai-calculator', 'merchant/ai-calculator')->name('merchant.ai-calculator');
+    Route::get('/merchant/ai-calculator', [AiCalculatorController::class, 'index'])->name('merchant.ai-calculator');
     Route::post('/merchant/ai/recommend', [AiMatchController::class, 'recommend'])->name('merchant.ai.recommend');
 
     // Campaign management. Rute statis didahulukan agar tidak tertelan {campaign}.
@@ -137,8 +139,20 @@ Route::middleware(['auth', 'role:creator'])->group(function () {
     Route::post('/creator/applications/{bid}/withdraw', [CreatorApplicationController::class, 'withdraw'])->name('creator.applications.withdraw');
 });
 
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}', [AdminController::class, 'show'])->name('users.show');
+    Route::get('/approvals', [AdminController::class, 'approvals'])->name('approvals');
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::post('/users/{user}/approve', [AdminController::class, 'approve'])->name('users.approve');
+    Route::post('/users/{user}/reject', [AdminController::class, 'reject'])->name('users.reject');
+});
+
 Route::middleware(['auth'])->get('/dashboard', function (Request $request) {
     return redirect()->route(match ($request->user()->role) {
+        'admin' => 'admin.dashboard',
         'creator' => 'creator.dashboard',
         'merchant' => 'merchant.dashboard',
         default => 'home',
