@@ -27,7 +27,7 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users can register', function () {
+test('new merchants are redirected to login and await admin approval', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'Test User',
         'email' => 'test@example.com',
@@ -40,13 +40,17 @@ test('new users can register', function () {
         'area' => 'Jakarta',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('merchant.dashboard', absolute: false));
+    $this->assertGuest();
+    $response->assertRedirect(route('login', absolute: false));
 
+    $this->assertDatabaseHas('users', [
+        'email' => 'test@example.com',
+        'approval_status' => 'pending',
+    ]);
     $this->assertDatabaseHas('merchants', ['brand_name' => 'Kopi Test', 'area' => 'Jakarta']);
 });
 
-test('creator registration creates creator profile', function () {
+test('new creators are redirected to login and await admin approval', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'Creator Test',
         'email' => 'creator@example.com',
@@ -58,8 +62,13 @@ test('creator registration creates creator profile', function () {
         'base_dp_rate' => 75000,
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('creator.dashboard', absolute: false));
+    $this->assertGuest();
+    $response->assertRedirect(route('login', absolute: false));
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'creator@example.com',
+        'approval_status' => 'pending',
+    ]);
     $this->assertDatabaseHas('creators', ['username_social' => 'creator_test', 'city' => 'Bandung']);
 });
 
@@ -81,7 +90,8 @@ test('merchant can register with up to three photos', function () {
         ],
     ]);
 
-    $this->assertAuthenticated();
+    $this->assertGuest();
+    $response->assertRedirect(route('login', absolute: false));
 
     $merchant = Merchant::firstOrFail();
     expect($merchant->photos)->toHaveCount(2);

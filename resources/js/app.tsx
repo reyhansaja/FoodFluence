@@ -15,6 +15,7 @@ void createInertiaApp({
             case name === 'welcome':
             case name === 'auth/login':
             case name === 'auth/register':
+            case name.startsWith('admin/'):
             case name.startsWith('merchant/'):
             case name.startsWith('creator/'):
             case name.startsWith('cashier/'):

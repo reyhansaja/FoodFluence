@@ -64,12 +64,23 @@ export default function AiCalculator() {
     const usersId =
         (usePage().props.auth?.user as { id: number } | null)?.id ?? 1;
 
+    // Ambil alamat merchant dari props (dipass dari controller)
+    const merchantAddress = usePage().props.merchantAddress as {
+        city: string | null;
+        latitude: number | null;
+        longitude: number | null;
+    } | null;
+
+    const initialCity = merchantAddress?.city ?? 'Jakarta';
+    const initialLatitude = merchantAddress?.latitude ?? -6.2088;
+    const initialLongitude = merchantAddress?.longitude ?? 106.8456;
+
     const form = useHttp<AiMatchPayload, AiMatchResponse>({
         users_id: usersId,
         menu_name: '',
-        city: 'Jakarta',
-        latitude: -6.2088,
-        longitude: 106.8456,
+        city: initialCity,
+        latitude: initialLatitude,
+        longitude: initialLongitude,
         menu_price: 20000,
         hpp_cost: 8000,
         discount_percent: 15,
