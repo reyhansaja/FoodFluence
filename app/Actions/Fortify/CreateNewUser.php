@@ -74,6 +74,7 @@ class CreateNewUser implements CreatesNewUsers
                 'phone' => $validated['phone'] ?? null,
                 'password' => $validated['password'],
                 'role' => $validated['role'],
+                'approval_status' => 'pending',
             ]);
 
             if ($validated['role'] === 'merchant') {
