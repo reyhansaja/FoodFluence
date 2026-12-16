@@ -1,0 +1,14 @@
+# Cloudflare Tunnel Configuration
+# 1. Install cloudflared locally: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/
+# 2. Authenticate: cloudflared tunnel login
+# 3. Create tunnel: cloudflared tunnel create foodfluence
+# 4. Get tunnel ID from output, update TUNNEL_ID below
+# 5. Configure DNS: cloudflared tunnel route dns foodfluence foodfluence.yourdomain.com
+
+tunnel: TUNNEL_ID_PLACEHOLDER
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  - hostname: foodfluence.yourdomain.com
+    service: http://app:80
+  - service: http_status:404

@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: foodfluence-app
+    expose:
+      - "80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      - APP_ENV=production
+      - DB_CONNECTION=sqlite
+      - TRUSTED_PROXIES=*
+    depends_on:
+      - cloudflared
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./docker/cloudflare:/etc/cloudflared
+    restart: unless-stopped
+    depends_on:
+      - app
