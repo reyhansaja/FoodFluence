@@ -38,10 +38,17 @@ class XenditController extends Controller
 
         $status = $this->normalizeInvoiceStatus($data, $payload);
 
-        /** @var PaymentTransaction $transaction */
         $transaction = PaymentTransaction::query()
             ->where('external_id', $externalId)
-            ->firstOrFail();
+            ->first();
+
+        if (! $transaction instanceof PaymentTransaction) {
+            Log::warning('Callback invoice untuk external_id tak dikenal', [
+                'external_id' => $externalId,
+            ]);
+
+            return response()->json(['status' => 'ignored']);
+        }
 
         if ($status === 'PAID') {
             $paidAmount = (float) ($data['paid_amount'] ?? $data['amount'] ?? 0);
